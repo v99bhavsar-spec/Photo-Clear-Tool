@@ -7,9 +7,14 @@
 <title>Photo Clear Tool — Shri Krishna NX</title>
 <style>
   * { box-sizing: border-box; }
+  html, body { max-width:100%; overflow-x:clip; }
+  img, video, canvas { max-width:100%; }
+  button, input, textarea, select { min-width:0; max-width:100%; font-family:inherit; }
+  button { overflow-wrap:break-word; }
+  p, h2, h3, label, summary, li { overflow-wrap:break-word; }
   body { margin:0; background:#f3f0fa; color:#1d1033;
     font-family:"Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width:680px; margin:0 auto; padding:20px 16px 64px; }
+  main { width:100%; min-width:0; max-width:680px; margin:0 auto; padding:20px 16px 64px; }
   h2 { font-size:21px; font-weight:800; margin:28px 0 12px; }
   .lead { font-size:18px; font-weight:700; line-height:1.45; margin:0; }
   /* haalat wali patti screen ke neeche chipki rehti hai — PDF daalne
@@ -26,11 +31,20 @@
   #picked-bar .picked-name { font-size:20px; font-weight:800; word-break:break-all; }
   #picked-bar button, #picked-card .start-btn { width:100%; margin-top:12px; background:#fff;
     color:#15803d; border:0; border-radius:16px; padding:16px; font-size:24px; font-weight:800; }
-  #picked-card { border:4px solid #15803d; border-radius:24px; background:#fff;
+  #picked-card, #rate-picked-card { border:4px solid #15803d; border-radius:24px; background:#fff;
     padding:16px; margin-top:12px; box-shadow:0 8px 24px rgba(29,16,51,.15); }
-  #picked-card .picked-name { font-size:24px; font-weight:800; color:#15803d;
+  #picked-card .picked-name, #rate-picked-card .picked-name { font-size:24px; font-weight:800; color:#15803d;
     word-break:break-all; line-height:1.3; margin:0; }
-  #picked-card .start-btn { background:#15803d; color:#fff; }
+  #picked-card .start-btn, #rate-picked-card .start-btn { background:#15803d; color:#fff; }
+  #rate-picked-card .start-btn { width:100%; margin-top:12px; border:0; border-radius:16px;
+    padding:16px; font-size:24px; font-weight:800; }
+  /* duplicate warning aur rate list check wali list */
+  .dup-panel { border:4px solid #b91c1c; }
+  .dup-box { border:2px solid #b91c1c; background:#fef2f2; border-radius:16px; padding:12px; margin-top:8px; }
+  .rate-review { border:4px solid #b8860b; }
+  .rate-row { background:#f3f0fa; border-radius:16px; padding:12px; margin-top:12px; }
+  select { width:100%; border:2px solid #ddd3f2; border-radius:12px; padding:10px 12px;
+    font-size:16px; min-height:44px; background:#fff; color:#1d1033; font-family:inherit; }
   .busy .busy-file { font-size:18px; font-weight:800; word-break:break-all; }
   .notice .x { float:right; border:0; background:rgba(255,255,255,.25); color:#fff;
     border-radius:999px; padding:2px 12px; font-size:18px; font-weight:800; margin-left:8px; }
@@ -74,6 +88,18 @@
   .chip { border:2px solid #ddd3f2; background:#fff; color:#3d1a96; border-radius:16px;
     padding:10px 16px; font-size:16px; font-weight:700; margin:0 8px 8px 0; min-height:44px; }
   .chip.on { background:#3d1a96; color:#fff; border-color:#3d1a96; }
+  .chip-wrap { display:inline-flex; max-width:100%; align-items:stretch; gap:4px; margin:0 8px 8px 0; }
+  .chip-wrap .chip { min-width:0; white-space:normal; overflow-wrap:break-word; text-align:left; }
+  .chip-del { flex-shrink:0; }
+  .chip-wrap .chip { margin:0; }
+  .chip-del { border:0; background:#b91c1c; color:#fff; border-radius:16px;
+    min-width:44px; min-height:44px; padding:10px 10px; font-size:16px; font-weight:800; cursor:pointer; }
+  .chip-del:active { transform:scale(.98); }
+  .company-confirm { border:2px solid #b91c1c; background:#fff; border-radius:16px;
+    padding:12px; margin:4px 0 12px; }
+  .company-confirm p { margin:0 0 4px; font-size:16px; font-weight:800; }
+  .company-confirm .hint { font-size:14px; font-weight:600; color:#5b5170; }
+  .company-confirm .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
   .theme { display:block; width:100%; text-align:left; border:2px solid #ddd3f2; background:#fff;
     border-radius:16px; padding:12px 16px; margin-bottom:8px; min-height:44px; }
   .theme.on { background:#3d1a96; color:#fff; border-color:#3d1a96; }
@@ -93,11 +119,12 @@
   .btn.white { background:#fff; color:#3d1a96; border:2px solid #ddd3f2; }
   .btn.big { width:100%; padding:20px 16px; font-size:24px; box-shadow:0 8px 20px rgba(61,26,150,.25); }
   .btn.wide { width:100%; margin-top:8px; }
-  .row { display:flex; gap:8px; margin-top:12px; }
-  .row .btn { flex:1; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .row .btn { flex:1 1 0; min-width:0; }
   .flex { display:flex; gap:8px; }
-  .flex input { flex:1; }
-  .check { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px;
+  .flex > * { min-width:0; }
+  .flex input { flex:1 1 auto; min-width:0; }
+  .check { display:flex; min-width:0; align-items:center; gap:12px; background:#fff; border-radius:16px;
     padding:12px 16px; font-size:16px; font-weight:600; margin-top:8px; }
   .check input { width:24px; height:24px; flex-shrink:0; }
   .check.offer { background:#b8860b; color:#fff; font-weight:800; }
@@ -110,8 +137,9 @@
   .thumb { width:128px; height:128px; border-radius:16px; object-fit:cover; flex-shrink:0; }
   .card-right { flex:1; min-width:0; }
   .field label { display:block; font-size:14px; font-weight:700; margin:8px 0 4px; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }
+  .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .grid2 > *, .grid3 > *, .grid4 > *, .cat-row > *, .ad-grid > * { min-width:0; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
   .grid3 .check { margin-top:0; padding:10px 12px; font-size:14px; font-weight:700; background:#f3f0fa; }
   .grid3 .check input { width:20px; height:20px; }
   .dup-warn { color:#b91c1c; font-weight:700; font-size:14px; margin:6px 0 0; }
@@ -121,7 +149,7 @@
   textarea { width:100%; border:2px solid #ddd3f2; border-radius:12px; padding:10px 12px;
     font-size:16px; min-height:96px; background:#fff; color:#1d1033; font-family:inherit; }
   textarea:focus { border-color:#3d1a96; outline:none; }
-  .grid4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:8px; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
   .btn.wa { background:#1faa55; color:#fff; }
   .shade-chip { display:inline-flex; align-items:center; gap:6px; background:#fff;
     border-radius:999px; padding:4px 10px; font-size:14px; font-weight:700; margin:0 6px 6px 0; }
@@ -157,15 +185,15 @@
   /* Do alag category: Photo Clear/Orderbook aur Advertisement */
   body.mode-ad .ob-only { display:none !important; }
   body.mode-orderbook .ad-only { display:none !important; }
-  .cat-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .cat-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
   .cat-btn { border:2px solid #ddd3f2; background:#fff; border-radius:16px; padding:14px 10px;
     font-size:17px; font-weight:800; min-height:44px; cursor:pointer; color:#3d1a96; }
   .cat-btn span { display:block; font-size:13px; font-weight:700; opacity:.85; margin-top:3px; }
   .cat-btn.on-ob { background:#3d1a96; color:#fff; border-color:#3d1a96; box-shadow:0 8px 20px rgba(61,26,150,.25); }
   .cat-btn.on-ad { background:#b8860b; color:#fff; border-color:#b8860b; box-shadow:0 8px 20px rgba(184,134,11,.3); }
   .ad-box { border:2px solid #b8860b; }
-  .ad-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
-  @media (min-width:640px) { .ad-grid { grid-template-columns:1fr 1fr 1fr; } }
+  .ad-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+  @media (min-width:640px) { .ad-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   .ad-fig { background:#fff; border-radius:20px; padding:8px; margin:0; box-shadow:0 2px 8px rgba(61,26,150,.08); }
   .ad-fig img { width:100%; border-radius:14px; display:block; }
   .ad-fig figcaption { font-size:14px; font-weight:800; padding:8px 4px 2px; }
@@ -189,23 +217,33 @@
     #products .card { margin-top:0; }
     #products-section > h2 { margin-top:32px; }
   }
+  @media (max-width:480px) {
+    main { padding:16px 12px 64px; }
+    .thumb { width:96px; height:96px; }
+    .card-top { gap:10px; }
+    .btn.big { font-size:21px; padding:18px 12px; }
+    #picked-card .picked-name, #rate-picked-card .picked-name { font-size:20px; }
+    .wait-logo { width:96px; }
+    .ad-fields { grid-template-columns:minmax(0,1fr); }
+  }
   @media (prefers-reduced-motion:reduce) {
     * { transition:none !important; scroll-behavior:auto !important; }
   }
 </style>
 </head>
-<body>
+<body class="mode-orderbook">
 <main>
   <p class="lead">Photo ya catalogue PDF daalo — photo clear hoke, company-wise Orderbook me lagane ki file taiyaar milegi, offer, dukaan ka naam, logo, WhatsApp number ke saath advertisement photo bhi banega.</p>
   <p class="bold" style="margin:20px 0 0">Kaam ki category chuno — dono alag-alag hain</p>
   <div class="cat-row" role="group" aria-label="Kaam ki category">
-    <button id="cat-orderbook" type="button" class="cat-btn" aria-label="Category: Photo Clear aur Orderbook">📷 Photo Clear<span>Orderbook file, rate</span></button>
+    <button id="cat-orderbook" type="button" class="cat-btn on-ob" aria-pressed="true" aria-label="Category: Photo Clear aur Orderbook">📷 Photo Clear<span>Orderbook file, rate</span></button>
     <button id="cat-advertisement" type="button" class="cat-btn" aria-label="Category: Advertisement Photo">📣 Advertisement<span>Offer, logo, address card</span></button>
   </div>
   <div id="status-bar">
     <div id="notice" class="notice ok" role="status" hidden></div>
     <div id="picked-bar" class="notice ok" role="status" hidden>
       <div class="picked-name"></div>
+      <div class="picked-company" style="margin-top:4px"></div>
       <div style="margin-top:4px">Abhi upload nahi hua hai — neeche wala Step 2 dabao, tabhi kaam shuru hoga.</div>
       <button id="start-upload-bar" type="button" aria-label="Step 2 Upload kaam shuru karo">2. ⬆ Upload / Kaam Shuru Karo</button>
     </div>
@@ -214,7 +252,10 @@
 
   <div class="ob-only">
   <h2>1. Company chuno</h2>
-  <div id="companies"></div>
+  <p style="margin:4px 0 10px;font-size:14px;font-weight:600;color:#5b5170">Galat naam hatana ho to naam ke aage laal ✕ dabao — pehle confirm puchega. Nayi company ka naam likh kar + Jodo dabao, ya seedha PDF Choose dabao — naam apne-aap jud kar chun liya jayega.</p>
+  <div id="company-none" hidden style="border:2px solid #b8860b;background:#fff;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:16px;font-weight:700">Abhi koi company chuni nahi hai — neeche se ek company chuno.</div>
+  <div id="companies"><span class="chip-wrap"><button type="button" class="chip" aria-pressed="false">JOVEES</button><button type="button" class="chip-del" aria-label="Company hatao: JOVEES" title="Company hatao: JOVEES">✕</button></span><span class="chip-wrap"><button type="button" class="chip" aria-pressed="false">PURE ROOTS</button><button type="button" class="chip-del" aria-label="Company hatao: PURE ROOTS" title="Company hatao: PURE ROOTS">✕</button></span><span class="chip-wrap"><button type="button" class="chip" aria-pressed="false">SKIN SECRETS</button><button type="button" class="chip-del" aria-label="Company hatao: SKIN SECRETS" title="Company hatao: SKIN SECRETS">✕</button></span><span class="chip-wrap"><button type="button" class="chip" aria-pressed="false">PAC</button><button type="button" class="chip-del" aria-label="Company hatao: PAC" title="Company hatao: PAC">✕</button></span><span class="chip-wrap"><button type="button" class="chip" aria-pressed="false">CETAPHIL</button><button type="button" class="chip-del" aria-label="Company hatao: CETAPHIL" title="Company hatao: CETAPHIL">✕</button></span><span class="chip-wrap"><button type="button" class="chip" aria-pressed="false">RAMA SALON FURNITURE</button><button type="button" class="chip-del" aria-label="Company hatao: RAMA SALON FURNITURE" title="Company hatao: RAMA SALON FURNITURE">✕</button></span><span class="chip-wrap"><button type="button" class="chip" aria-pressed="false">RBC SALON FURNITURE</button><button type="button" class="chip-del" aria-label="Company hatao: RBC SALON FURNITURE" title="Company hatao: RBC SALON FURNITURE">✕</button></span><span class="chip-wrap"><button type="button" class="chip" aria-pressed="false">EXTRA CARE</button><button type="button" class="chip-del" aria-label="Company hatao: EXTRA CARE" title="Company hatao: EXTRA CARE">✕</button></span><span class="chip-wrap"><button type="button" class="chip on" aria-pressed="true">CUTLERY GOODS</button><button type="button" class="chip-del" aria-label="Company hatao: CUTLERY GOODS" title="Company hatao: CUTLERY GOODS">✕</button></span></div>
+  <div id="company-confirm"></div>
   <div class="flex">
     <input id="new-company" type="text" placeholder="Nayi company ka naam likho" aria-label="Nayi company ka naam">
     <button id="add-company" type="button" class="btn orange">+ Jodo</button>
@@ -223,11 +264,11 @@
   </div>
 
   <h2 id="theme-head">2. Photo ki theme chuno</h2>
-  <div id="themes"></div>
+  <div id="themes"><button type="button" class="theme on" aria-pressed="true"><span class="theme-label">1. Blur wala</span><span class="theme-hint">Peeche soft blur, product bada aur saaf</span></button><button type="button" class="theme" aria-pressed="false"><span class="theme-label">2. Pure Roots style</span><span class="theme-hint">Product bada beech me, patthar/marble par, peeche naram natural blur, aas-paas patte aur ingredient props, label saaf</span></button><button type="button" class="theme" aria-pressed="false"><span class="theme-label">3. Safed background</span><span class="theme-hint">Saaf safed peeche, product bada</span></button><button type="button" class="theme" aria-pressed="false"><span class="theme-label">4. PDF wali theme</span><span class="theme-hint">Catalogue jaisi hai waisi, sirf saaf aur badi</span></button></div>
 
   <div class="ob-only">
   <h2>Photo par kya lage?</h2>
-  <label class="check"><input type="checkbox" id="ov-logo"> Shri Krishna NX ka logo (apne-aap lagta hai)</label>
+  <label class="check"><input type="checkbox" id="ov-logo" checked> Shri Krishna NX ka logo (apne-aap lagta hai)</label>
   <details class="box" style="margin-top:8px">
     <summary style="font-weight:800;color:#3d1a96;cursor:pointer">Aur setting — logo badlo, dukaan naam, address</summary>
   <div class="row">
@@ -237,12 +278,12 @@
     <button id="ov-logo-reset" type="button" class="btn white" hidden>Asli logo wapas lao</button>
   </div>
   <label class="check"><input type="checkbox" id="ov-shop-on"> Dukaan ka naam</label>
-  <input id="ov-shop" type="text" aria-label="Dukaan ka naam" style="margin-top:8px">
+  <input id="ov-shop" type="text" aria-label="Dukaan ka naam" value="SHRI KRISHNA NX" hidden style="margin-top:8px">
   <label class="check"><input type="checkbox" id="ov-address-on"> Address</label>
-  <input id="ov-address" type="text" aria-label="Address" style="margin-top:8px">
+  <input id="ov-address" type="text" aria-label="Address" value="NANDURBAR" hidden style="margin-top:8px">
   </details>
   <label class="check offer"><input type="checkbox" id="ov-offer-on"> Offer lagao (sirf jab tum chaho)</label>
-  <input id="ov-offer" type="text" placeholder="jaise 20% OFF ya BUY 1 GET 1" aria-label="Offer likho" style="margin-top:8px">
+  <input id="ov-offer" type="text" placeholder="jaise 20% OFF ya BUY 1 GET 1" aria-label="Offer likho" hidden style="margin-top:8px">
   <p class="dim small">Offer band rakho to plain photo hi Orderbook par jayegi. Logo apne-aap lagta hai, band karna ho to upar wala tick hata do.</p>
 
   </div>
@@ -254,6 +295,7 @@
   </button>
   <div id="picked-card" role="status" aria-live="polite" hidden>
     <p class="picked-name"></p>
+    <p class="picked-company" style="font-size:18px;font-weight:800;margin:6px 0 0"></p>
     <p class="picked-bad" style="color:#b91c1c;font-weight:800" hidden></p>
     <p style="font-weight:700">Abhi upload nahi hua hai. Neeche wala Step 2 dabao — tabhi kaam shuru hoga aur neeche patti me logo, file ka naam, second aur kitna ho gaya, sab dikhega.</p>
     <button id="start-upload-btn" type="button" class="start-btn" aria-label="Step 2 Upload kaam shuru karo">2. ⬆ Upload / Kaam Shuru Karo</button>
@@ -289,6 +331,28 @@
   </div>
   </details>
 
+  <div class="ob-only" id="rate-list-section">
+  <h2>📋 Rate list photo se rate bharo (chaaho to)</h2>
+  <p class="dim small">Company ki rate list ki photo ya PDF daalo — product naam, MRP aur rate padhne ki koshish hogi (internet lagega). Padha hua pehle neeche list me dikhega, check karke galat theek kar sakte ho. <b>OK dabane par hi</b> matching product me MRP/rate bharega. Rate kabhi photo, WhatsApp ya advertisement par nahi jayega — sirf Orderbook file ke andar jayega.</p>
+  <input type="file" id="rate-file-input" accept="image/*,application/pdf" multiple aria-label="Rate list ki photo ya PDF chuno" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+  <button id="rate-choose-btn" type="button" class="btn purple big" style="border:4px dashed rgba(255,255,255,.7)">1. 📋 Rate List Photo / PDF Choose Karo
+    <span style="display:block;font-size:16px;margin-top:4px">Saaf, seedhi photo rakho — har line me naam aur rate dikhna chahiye. File chunte hi naam bade aksharon me dikhega.</span>
+  </button>
+  <div id="rate-picked-card" role="status" aria-live="polite" hidden>
+    <p class="picked-name"></p>
+    <p class="bold" style="margin:6px 0 0">Abhi padha nahi gaya hai. Neeche wala Step 2 dabao — tabhi padhna shuru hoga aur neeche patti me logo, file ka naam, second aur kitna ho gaya, sab dikhega.</p>
+    <button id="rate-start-btn" type="button" class="start-btn" aria-label="Step 2 Rate list upload karke padho">2. ⬆ Upload / Rate List Padho</button>
+    <button id="rate-picked-again" type="button" class="btn white" style="width:100%;margin-top:8px" aria-label="Dusri rate list file choose karo">Galat file hai? Dusri file choose karo</button>
+  </div>
+  <details class="box" style="margin-top:12px">
+    <summary class="bold" style="color:#3d1a96;cursor:pointer">Rate list likh kar / paste karke banao</summary>
+    <p class="dim small">Har line me ek product: naam, size, MRP, rate — jaise <b>JOVEES FACE WASH 100ML 250 180</b>. Sirf rate ho to <b>MANGALSUTRA 145</b> bhi chalega.</p>
+    <textarea id="rate-paste" aria-label="Rate list likho ya paste karo" placeholder="JOVEES FACE WASH 100ML 250 180&#10;PURE ROOTS SHAMPOO 200ML 399 299"></textarea>
+    <button id="rate-paste-btn" type="button" class="btn purple wide" aria-label="Likhi hui rate list se list banao">List Banao</button>
+  </details>
+  <div id="rate-review" class="box rate-review" hidden></div>
+  </div>
+
   <div class="ad-only">
   <h2>3. 📣 Advertisement photo ki setting</h2>
   <p class="dim small">Product photo par offer, dukaan ka naam, logo aur WhatsApp number ke saath taiyaar advertisement photo banega. Setting ek baar bhar do, yaad rahegi — phir har product ke card par “Advertisement Photo Banao” dabao, ya neeche saare ek saath banao. Rate advertisement photo par kabhi nahi aayega. Ye alag category hai — advertisement photo Orderbook file me nahi jayenge, aur Orderbook wala kaam yahan nahi dikhega.</p>
@@ -296,16 +360,16 @@
     <label class="bold" for="ad-offer">Offer likho (badi patti me lagega)</label>
     <input id="ad-offer" type="text" placeholder="jaise 20% OFF ya BUY 1 GET 1 FREE" aria-label="Advertisement ka offer" style="margin-top:6px;font-size:18px;font-weight:800">
     <div id="ad-offer-chips" style="margin-top:10px"></div>
-    <div class="grid2" style="margin-top:6px">
+    <div class="grid2 ad-fields" style="margin-top:6px">
       <div><label class="bold small" for="ad-shop">Dukaan ka naam</label>
-      <input id="ad-shop" type="text" aria-label="Dukaan ka naam"></div>
+      <input id="ad-shop" type="text" aria-label="Dukaan ka naam" value="SHRI KRISHNA NX"></div>
       <div><label class="bold small" for="ad-tagline">Naam ke neeche wali line</label>
-      <input id="ad-tagline" type="text" placeholder="jaise WHOLESALE • RETAIL" aria-label="Naam ke neeche wali line"></div>
+      <input id="ad-tagline" type="text" placeholder="jaise WHOLESALE • RETAIL" aria-label="Naam ke neeche wali line" value="WHOLESALE • RETAIL"></div>
       <div><label class="bold small" for="ad-whatsapp">WhatsApp number</label>
-      <input id="ad-whatsapp" type="text" inputmode="tel" placeholder="jaise 94041 88666" aria-label="WhatsApp number" style="font-size:18px;font-weight:800">
+      <input id="ad-whatsapp" type="text" inputmode="tel" placeholder="jaise 94041 88666" aria-label="WhatsApp number" value="94041 88666" style="font-size:18px;font-weight:800">
       <div id="number-presets-ad"></div></div>
       <div><label class="bold small" for="ad-address">Address / shahar</label>
-      <input id="ad-address" type="text" aria-label="Address"></div>
+      <input id="ad-address" type="text" aria-label="Address" value="NANDURBAR"></div>
     </div>
     <p class="bold" style="margin:16px 0 8px">Advertisement ka design chuno</p>
     <div id="ad-styles"></div>
@@ -314,40 +378,40 @@
       <button id="ad-size-square" type="button" class="theme" aria-label="Advertisement aakaar chaukor"><span class="theme-label">Chaukor</span><span class="theme-hint">Barabar chauda-lamba</span></button>
     </div>
     <div class="grid2" style="margin-top:8px">
-      <label class="check" style="margin-top:0;background:#f3f0fa"><input type="checkbox" id="ad-logo-on"> Logo lagao</label>
-      <label class="check" style="margin-top:0;background:#f3f0fa"><input type="checkbox" id="ad-mrp-on"> MRP dikhao</label>
+      <label class="check" style="margin-top:0;background:#f3f0fa"><input type="checkbox" id="ad-logo-on" checked> Logo lagao</label>
+      <label class="check" style="margin-top:0;background:#f3f0fa"><input type="checkbox" id="ad-mrp-on" checked> MRP dikhao</label>
     </div>
     <details class="box" style="margin-top:12px;background:#f3f0fa" id="card-details">
       <summary style="font-weight:800;color:#3d1a96;cursor:pointer">🪪 Address Card — logo, dono number, poora address (badal sakte ho)</summary>
       <p class="dim small">Ye wahi address card hai jo tumne bheja tha — advertisement photo aur storyboard ke neeche lagega. Number ya address badalna ho to yahi likh do, yaad rahega. Sahi WhatsApp number <b>94041 88666</b> rakha hai.</p>
-      <label class="check"><input type="checkbox" id="card-on"> Address card lagao</label>
-      <div id="card-fields" class="grid2" style="margin-top:6px">
+      <label class="check"><input type="checkbox" id="card-on" checked> Address card lagao</label>
+      <div id="card-fields" class="grid2 ad-fields" style="margin-top:6px">
         <div><label class="bold small" for="card-shop1">Card par dukaan naam (pehli line)</label>
-        <input id="card-shop1" type="text" aria-label="Card par dukaan naam pehli line"></div>
+        <input id="card-shop1" type="text" aria-label="Card par dukaan naam pehli line" value="SRI KRISHNA NX"></div>
         <div><label class="bold small" for="card-shop2">Card par dukaan naam (dusri line)</label>
-        <input id="card-shop2" type="text" aria-label="Card par dukaan naam dusri line"></div>
+        <input id="card-shop2" type="text" aria-label="Card par dukaan naam dusri line" value="AND BEAUTY PALACE"></div>
         <div><label class="bold small" for="card-parlour-label">Beech wala hissa (heading)</label>
-        <input id="card-parlour-label" type="text" aria-label="Beech wala heading"></div>
+        <input id="card-parlour-label" type="text" aria-label="Beech wala heading" value="BEAUTY PARLOUR"></div>
         <div><label class="bold small" for="card-parlour-name">Beech wala naam</label>
-        <input id="card-parlour-name" type="text" aria-label="Beech wala naam"></div>
+        <input id="card-parlour-name" type="text" aria-label="Beech wala naam" value="MITESH BHAVSAR"></div>
         <div><label class="bold small" for="card-parlour-number">Beech wala number (badal sakte ho)</label>
-        <input id="card-parlour-number" type="text" inputmode="tel" aria-label="Beech wala number" style="font-size:18px;font-weight:800"></div>
+        <input id="card-parlour-number" type="text" inputmode="tel" aria-label="Beech wala number" style="font-size:18px;font-weight:800" value="94204 40033"></div>
         <div><label class="bold small" for="card-jewellery-label">Dayein wala hissa (heading)</label>
-        <input id="card-jewellery-label" type="text" aria-label="Dayein wala heading"></div>
+        <input id="card-jewellery-label" type="text" aria-label="Dayein wala heading" value="IMITATION JEWELLERY"></div>
         <div><label class="bold small" for="card-jewellery-name">Dayein wala naam</label>
-        <input id="card-jewellery-name" type="text" aria-label="Dayein wala naam"></div>
+        <input id="card-jewellery-name" type="text" aria-label="Dayein wala naam" value="VISHAL BHAVSAR"></div>
         <div><label class="bold small" for="card-jewellery-number">Dayein wala number (badal sakte ho)</label>
-        <input id="card-jewellery-number" type="text" inputmode="tel" aria-label="Dayein wala number" style="font-size:18px;font-weight:800"></div>
+        <input id="card-jewellery-number" type="text" inputmode="tel" aria-label="Dayein wala number" style="font-size:18px;font-weight:800" value="94041 88666"></div>
         <div><label class="bold small" for="card-address">Poora address (sunehri patti me)</label>
-        <input id="card-address" type="text" aria-label="Poora address"></div>
+        <input id="card-address" type="text" aria-label="Poora address" value="DG MARKET, FIRST FLOOR, SHOP NO. 1 TO 11, BUS STAND KE PAAS, NANDURBAR"></div>
         <div><label class="bold small" for="card-handle">Instagram naam</label>
-        <input id="card-handle" type="text" aria-label="Instagram naam"></div>
+        <input id="card-handle" type="text" aria-label="Instagram naam" value="@shrikrishna_nx_beauty_palace"></div>
       </div>
     </details>
     <details class="box" style="margin-top:12px;background:#f3f0fa" id="story-details" hidden>
       <summary style="font-weight:800;color:#3d1a96;cursor:pointer">🔢 Storyboard ke 1–8 hisso ke heading (badal sakte ho)</summary>
       <p class="dim small">Blue Valley wale poster jaisa banega — 8 hisse, har hisse par number aur heading, product photo alag-alag zoom me, neeche address card. Dusre hisse me fayde (benefits) likhoge to tick ke saath list banegi.</p>
-      <div id="story-headings" class="grid2" style="margin-top:6px"></div>
+      <div id="story-headings" class="grid2 ad-fields" style="margin-top:6px"></div>
       <label class="bold small" for="story-benefits">Dusre hisse ke fayde (har line me ek, zyada se zyada 4)</label>
       <textarea id="story-benefits" aria-label="Storyboard ke fayde" placeholder="Gehri nami deta hai&#10;Twacha ki suraksha&#10;Shuddh aur surakshit&#10;Kai kaamo me upyogi" style="width:100%;border:2px solid #ddd3f2;border-radius:12px;padding:10px 12px;font-size:16px;min-height:96px;background:#fff;color:#1d1033"></textarea>
       <label class="bold small" for="story-slogan">Aathve (aakhri) hisse ki badi line</label>
@@ -356,7 +420,7 @@
     <details class="box" style="margin-top:12px;background:#f3f0fa" id="aisa-details" hidden>
       <summary style="font-weight:800;color:#3d1a96;cursor:pointer">🖼 Aisa Photo ke shabd (badal sakte ho)</summary>
       <p class="dim small">Bheje hue sample jaisa banega — 6 hisse, har hisse par time chip (1. 0–1.5s … 6. 8.5–10s), bade script shabd, daali hui saari photo variant ki kataar me, fayde tick list me, aakhir me product hero aur baingani address patti. Pehli photo pehchan (model) wali rakho, baaki variant uske baad. Neeche ke shabd apne product ke hisaab se badal lo.</p>
-      <div class="grid2" style="margin-top:6px">
+      <div class="grid2 ad-fields" style="margin-top:6px">
         <div><label class="bold small" for="aisa-hook">Pehle hisse ke bade shabd</label>
         <input id="aisa-hook" type="text" aria-label="Pehle hisse ke bade shabd" placeholder="jaise Soft Healthy Glowing Skin..."></div>
         <div><label class="bold small" for="aisa-mid1">Teesre hisse ke shabd</label>
@@ -384,15 +448,16 @@
         <button id="bulk-pct-btn" type="button" class="btn green">% Kam Karke Rate Bharo</button>
       </div>
     </div>
+    <div id="dup-panel" class="box dup-panel ob-only" hidden></div>
     <div id="products"></div>
 
     <div class="box ob-only">
       <p class="bold" style="margin:0;font-size:18px">Download se pehle photo me kuch jodna hai?</p>
       <p class="dim small">Jo yahan ON karoge wahi photo me jud kar download hoga. Kuch nahi jodna to sab band rakho, plain photo jayegi.</p>
       <label class="check offer"><input type="checkbox" id="dl-offer-on"> Offer jodo</label>
-      <input id="dl-offer" type="text" placeholder="jaise 20% OFF" aria-label="Download ke liye offer likho" style="margin-top:8px">
+      <input id="dl-offer" type="text" placeholder="jaise 20% OFF" aria-label="Download ke liye offer likho" hidden style="margin-top:8px">
       <div class="grid3">
-        <label class="check"><input type="checkbox" id="dl-logo"> Logo</label>
+        <label class="check"><input type="checkbox" id="dl-logo" checked> Logo</label>
         <label class="check"><input type="checkbox" id="dl-shop"> Dukaan naam</label>
         <label class="check"><input type="checkbox" id="dl-address"> Address</label>
       </div>
@@ -437,6 +502,8 @@
     <h2 style="margin-top:0;font-size:18px">Sach baat — kya apne-aap hota hai, kya nahi</h2>
     <ul style="padding-left:20px;margin:0">
       <li>✓ <b>Apne-aap hota hai:</b> photo clear + blur/Pure Roots/safed/PDF theme, logo bada saaf, PDF se product alag karna, company-wise file, duplicate rokna. Ye sab isi phone me hota hai, Muse ki zaroorat nahi.</li>
+      <li>✓ <b>Duplicate check:</b> ek hi company me ek hi naam aur ek hi size dobara aaya to “⚠ Ye product pehle se hai” warning aayegi aur duplicate apne-aap add nahi hoga — file me nahi jayega. Size alag hai to duplicate nahi mana jayega. Alag product ho to card par “Phir Bhi Add Karo”, galti se aaya ho to “Duplicate Hatao” dabao.</li>
+      <li>✓ <b>Rate list photo:</b> rate list ki photo/PDF daalo to naam, MRP aur rate padhne ki koshish hogi (internet lagega). Padha hua pehle list me dikhega — check karke galat theek kar sakte ho, OK dabane par hi matching product me rate bharega. Rate photo/WhatsApp/advertisement par kabhi nahi jayega, sirf Orderbook file ke andar jayega.</li>
       <li>✓ <b>MRP aur rate:</b> yahi bhar do, Orderbook me taiyaar milega. % likhoge to rate MRP se utna % kam karke apne-aap ban jayega; sab par ek saath % lagane ka button bhi hai. Alag-alag rate sirf Orderbook ke andar rahega, photo/WhatsApp par kabhi nahi jayega.</li>
       <li>✓ <b>Shade / colour:</b> PAC jaise product ke shade har line me ek likho (01 RED, 02 PINK) — Orderbook me rang ke gole ke saath lagenge.</li>
       <li>✓ <b>Ek photo me 2 product:</b> upar wala tick ON rakho to apne-aap alag kat jayenge. Na katein to card par "Photo Kaato" button se beech se kaat kar 2 bana lo.</li>
@@ -502,6 +569,26 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
   function dupKey(company, name, mrp) {
     return normName(company) + "|" + normName(name) + "|" + String(mrp || "").trim();
   }
+  // Duplicate pehchan: ek hi company + ek hi naam (ALL CAPITAL mila
+  // kar) + ek hi size. Size alag ho to duplicate nahi mana jata.
+  function normSize(s) {
+    return normName(s).replace(/\s+/g, "");
+  }
+  function nameSizeKey(company, name, size) {
+    return normName(company) + "|" + normName(name) + "|" + normSize(size);
+  }
+  // pehle lag chuke product ki yaad: company|naam|size|mrp
+  // (purani yaad company|naam|mrp thi — usme size pata nahi hai)
+  function knownDupKey(company, name, size, mrp) {
+    return nameSizeKey(company, name, size) + "|" + String(mrp || "").trim();
+  }
+  function parseKnownKey(key) {
+    var parts = String(key || "").split("|");
+    if (parts.length >= 4) {
+      return { company: parts[0] || "", name: parts[1] || "", size: parts[2] || "", mrp: parts[3] || "" };
+    }
+    return { company: parts[0] || "", name: parts[1] || "", size: null, mrp: parts[2] || "" };
+  }
 
   // ---------- localStorage ----------
   function storeGet(key, fallback) {
@@ -521,6 +608,8 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     scriptCache[src] = new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = src;
+      // 45 second me na aaye to rukna band karo aur saaf batao —
+      // warna screen par kuch hota hi nahi dikhta tha
       var timer = setTimeout(function () {
         delete scriptCache[src];
         reject(new Error("internet slow hai, library nahi aayi"));
@@ -528,6 +617,8 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       s.onload = function () { clearTimeout(timer); resolve(); };
       s.onerror = function () {
         clearTimeout(timer);
+        // fail hui koshish yaad mat rakho — dobara daalne par
+        // phir se koshish honi chahiye
         delete scriptCache[src];
         reject(new Error("internet se library nahi aayi"));
       };
@@ -2168,16 +2259,44 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
 
   // ---------- naam padhna (OCR, sirf sujhav) ----------
   var ocrWorker = null;
-  function ocrSuggest(canvas) {
+  function getOcrWorker() {
     return loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").then(function () {
       if (!ocrWorker) {
         ocrWorker = window.Tesseract.createWorker("eng");
       }
       return ocrWorker;
-    }).then(function (worker) {
-      return worker.recognize(canvas);
+    });
+  }
+  // Photo/PDF page ka poora likha hua padho (rate list ke liye).
+  // Chhoti photo ko bada karke, rang hata kar padhte hain taaki
+  // rate list ke chhote akshar bhi saaf padhe jayein.
+  function ocrText(canvas) {
+    var src = canvas;
+    try {
+      var scale = Math.min(2.5, 2200 / Math.max(1, canvas.width));
+      if (scale > 1.05) {
+        var big = document.createElement("canvas");
+        big.width = Math.round(canvas.width * scale);
+        big.height = Math.round(canvas.height * scale);
+        var bctx = big.getContext("2d");
+        bctx.filter = "grayscale(1) contrast(1.25)";
+        bctx.drawImage(canvas, 0, 0, big.width, big.height);
+        src = big;
+      }
+    } catch (e) { src = canvas; }
+    return getOcrWorker().then(function (worker) {
+      return worker.recognize(src);
     }).then(function (res) {
-      var text = (res && res.data && res.data.text) || "";
+      return {
+        text: (res && res.data && res.data.text) || "",
+        words: (res && res.data && res.data.words) || [],
+        width: src.width, height: src.height,
+      };
+    });
+  }
+  function ocrSuggest(canvas) {
+    return ocrText(canvas).then(function (res) {
+      var text = res.text || "";
       var mrp = "";
       var m = text.match(/M\.?R\.?P\.?[^0-9]{0,6}([0-9]{2,6})/i) || text.match(/₹\s*([0-9]{2,6})/);
       if (m) mrp = m[1];
@@ -2192,14 +2311,14 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       // rate/MRP photo par kahan likha hai — wahi jagah dhak jayegi,
       // rate Orderbook me jayega, photo par nahi dikhega
       var rateBox = null;
-      var words = (res && res.data && res.data.words) || [];
+      var words = res.words || [];
       var hit = -1;
       for (var wi = 0; wi < words.length; wi++) {
         var wt = String(words[wi].text || "");
         if (/M\.?R\.?P/i.test(wt) || wt.indexOf("\u20B9") >= 0 ||
             /^Rs\.?$/i.test(wt) || /^[0-9]{2,6}\/-?$/.test(wt)) { hit = wi; break; }
       }
-      if (hit >= 0 && canvas.width && canvas.height) {
+      if (hit >= 0 && res.width && res.height) {
         var x0 = Infinity, y0 = Infinity, x1 = 0, y1 = 0;
         for (var wj = hit; wj < Math.min(words.length, hit + 4); wj++) {
           var bb = words[wj].bbox;
@@ -2212,15 +2331,94 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
         if (isFinite(x0) && x1 > x0 && y1 > y0) {
           var padX = (x1 - x0) * 0.18 + 6, padY = (y1 - y0) * 0.35 + 4;
           rateBox = {
-            x: Math.max(0, (x0 - padX) / canvas.width),
-            y: Math.max(0, (y0 - padY) / canvas.height),
-            w: Math.min(1, (x1 - x0 + padX * 2) / canvas.width),
-            h: Math.min(1, (y1 - y0 + padY * 2) / canvas.height),
+            x: Math.max(0, (x0 - padX) / res.width),
+            y: Math.max(0, (y0 - padY) / res.height),
+            w: Math.min(1, (x1 - x0 + padX * 2) / res.width),
+            h: Math.min(1, (y1 - y0 + padY * 2) / res.height),
           };
         }
       }
       return { name: name, mrp: mrp, raw: text, rateBox: rateBox };
     });
+  }
+
+  // ---------- rate list padhna ----------
+  // Rate list ki photo/PDF se padhi hui har line ko product naam +
+  // size + MRP + rate + % me todo. Ye sirf sujhav hai — tool me
+  // pehle list dikhti hai, Vishal check karke OK dabata hai tabhi
+  // rate bharta hai. Rate photo/WhatsApp/advertisement par kabhi
+  // nahi jata, sirf Orderbook file ke andar jata hai.
+  // Line ke aam roop:
+  //   JOVEES FACE WASH 100ML 250 180
+  //   1. PURE ROOTS SHAMPOO MRP 399 RATE 299
+  //   CETAPHIL CREAM 50G 25% OFF 320
+  //   MANGALSUTRA 145/-
+  function parseRateListText(text) {
+    var rows = [];
+    String(text || "").split(/\n/).forEach(function (rawLine) {
+      var line = String(rawLine || "").replace(/\s+/g, " ").trim();
+      if (line.length < 3) return;
+      var upper = line.toUpperCase();
+      // heading / footer wali line product nahi hai
+      if (/RATE\s*LIST|PRICE\s*LIST/.test(upper)) return;
+      if (/PRODUCT/.test(upper) && /(MRP|RATE|PRICE)/.test(upper) && !/\d{2,}/.test(upper)) return;
+      if (/^(SR\.?\s*NO|S\.?\s*NO|ITEM\s*NAME|PARTICULARS)\b/.test(upper)) return;
+      if (/^(TOTAL|GRAND\s*TOTAL|PAGE\s*\d|DATE\b|GST\b|MOBILE\b|WHATSAPP\b|ADDRESS\b)/.test(upper)) return;
+      if (!/[A-Za-z]{2,}/.test(line)) return;
+      var work = " " + upper + " ";
+      var mrp = "", rate = "", off = "", size = "";
+      // % kam: "25% OFF", "25 % LESS", sirf "25%"
+      var offM = work.match(/(\d+(?:\.\d+)?)\s*%\s*(OFF|LESS|DISCOUNT|KAM)?/);
+      if (offM) {
+        off = offM[1];
+        work = work.replace(offM[0], " ");
+      }
+      // naam ke saath likha MRP / RATE
+      var mrpM = work.match(/M\.?R\.?P\.?\s*[:\-]?\s*(?:RS\.?|₹)?\s*(\d[\d,]*(?:\.\d+)?)/);
+      if (mrpM) { mrp = mrpM[1].replace(/,/g, ""); work = work.replace(mrpM[0], " "); }
+      var rateM = work.match(/\b(?:RATE|PRICE|WSP|DP)\s*[:\-]?\s*(?:RS\.?|₹)?\s*(\d[\d,]*(?:\.\d+)?)/);
+      if (rateM) { rate = rateM[1].replace(/,/g, ""); work = work.replace(rateM[0], " "); }
+      // size: 100ML, 50 G, 1KG, 12 PCS, 200 ML...
+      var sizeM = work.match(/(\d+(?:\.\d+)?)\s*(ML|LTR|LITRE|KG|GMS|GM|G|PCS|PIECES|PIECE|PC|TAB|CAPSULE|CM|MM|INCH|L)\b/);
+      if (sizeM) {
+        size = (sizeM[1] + sizeM[2]).toUpperCase();
+        work = work.replace(sizeM[0], " ");
+      }
+      // line ki shuruaat wala serial number (1. / 2) / 3 -) hatao
+      work = work.replace(/^\s*\d{1,3}\s*[.)]\s*/, " ");
+      // bache hue number
+      var nums = (work.match(/\d[\d,]*(?:\.\d+)?/g) || [])
+        .map(function (n) { return n.replace(/,/g, ""); })
+        .filter(function (n) { return parseFloat(n) > 0; });
+      if (!mrp && !rate && !nums.length) return; // bina rate wali line heading hai
+      if (!mrp && !rate) {
+        if (nums.length === 1) {
+          // ek hi number: % ke saath ho to MRP, warna rate list ka rate
+          if (off) mrp = nums[0]; else rate = nums[0];
+        } else {
+          // aakhri do number: bada MRP, chhota rate
+          var a = parseFloat(nums[nums.length - 2]), b = parseFloat(nums[nums.length - 1]);
+          mrp = String(Math.max(a, b));
+          rate = String(Math.min(a, b));
+        }
+      } else if (nums.length) {
+        if (!mrp && rate) mrp = nums[nums.length - 1];
+        else if (mrp && !rate) rate = nums[nums.length - 1];
+      }
+      // naam saaf karo: number, ₹, RS, /-, nishan hatao, CAPITAL rakho
+      var name = work
+        .replace(/₹/g, " ")
+        .replace(/\bRS\.?\b/g, " ")
+        .replace(/\d[\d,]*(?:\.\d+)?/g, " ")
+        .replace(/[^A-Z0-9 .\-&/()]/g, " ")
+        .replace(/\b(MRP|RATE|PRICE|ONLY|PER)\b/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/^[\s.\-&/()]+|[\s.\-&/()]+$/g, "")
+        .trim();
+      if (name.length < 2 || !/[A-Z]{2,}/.test(name)) return;
+      rows.push({ name: name, size: size, mrp: mrp, rate: rate, off: off, raw: line });
+    });
+    return rows;
   }
 
   // ---------- rate: MRP se % kam karke ----------
@@ -2487,6 +2685,10 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     KNOWN_COMPANIES: KNOWN_COMPANIES,
     normName: normName,
     dupKey: dupKey,
+    normSize: normSize,
+    nameSizeKey: nameSizeKey,
+    knownDupKey: knownDupKey,
+    parseKnownKey: parseKnownKey,
     storeGet: storeGet,
     storeSet: storeSet,
     fileToImage: fileToImage,
@@ -2502,6 +2704,8 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     loadLogoImage: loadLogoImage,
     pdfToPages: pdfToPages,
     ocrSuggest: ocrSuggest,
+    ocrText: ocrText,
+    parseRateListText: parseRateListText,
     buildImportJson: buildImportJson,
     rateFromMrp: rateFromMrp,
     parseShades: parseShades,
@@ -2519,25 +2723,95 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
 // Photo Clear Tool — single file UI (Orderbook jaisi ek index.html)
 (function () {
   "use strict";
-  var PCT = globalThis.PCT;
+  // core hissa kisi wajah se na chale to bhi company/theme button
+  // aur setting dikhe — page khali kabhi nahi dikhna chahiye
+  var PCT = globalThis.PCT || {
+    KNOWN_COMPANIES: ["JOVEES", "PURE ROOTS", "SKIN SECRETS", "PAC", "CETAPHIL",
+      "RAMA SALON FURNITURE", "RBC SALON FURNITURE", "EXTRA CARE", "CUTLERY GOODS"],
+    normName: function (v) { return String(v || "").toUpperCase().replace(/\s+/g, " ").trim(); },
+    storeGet: function (k, f) {
+      try { var v = localStorage.getItem("pct_" + k); return v ? JSON.parse(v) : f; }
+      catch (e) { return f; }
+    },
+    storeSet: function (k, v) {
+      try { localStorage.setItem("pct_" + k, JSON.stringify(v)); } catch (e) {}
+    },
+  };
+  // Purani kharab setting se poora page khali na ho — galat type ki
+  // saved value saaf karke default lagao. Ek baar ki repair (28 Dec
+  // video): default company, logo tick, dukaan naam/number wapas;
+  // uske baad delete/tick-band Vishal ki marzi se hi hoga.
+  var REPAIR_KEY = "defaultsRepair20261228";
+  var NEEDS_REPAIR = PCT.storeGet(REPAIR_KEY, false) !== true;
+  function cleanObject(v) {
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  }
+  function cleanNameList(v) {
+    if (!Array.isArray(v)) return [];
+    var seen = {}, out = [];
+    v.forEach(function (x) {
+      if (typeof x !== "string") return;
+      var n = PCT.normName(x);
+      if (n && !seen[n]) { seen[n] = 1; out.push(n); }
+    });
+    return out;
+  }
+  function cleanStringList(v) {
+    return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }) : [];
+  }
+  function savedString(v, fallback) {
+    return typeof v === "string" && v.trim() ? v : fallback;
+  }
+  function savedBool(v, fallback) {
+    return typeof v === "boolean" ? v : fallback;
+  }
   var THEMES = [
     { id: "blur", label: "1. Blur wala", hint: "Peeche soft blur, product bada aur saaf" },
     { id: "pureroots", label: "2. Pure Roots style", hint: "Product bada beech me, patthar/marble par, peeche naram natural blur, aas-paas patte aur ingredient props, label saaf" },
     { id: "white", label: "3. Safed background", hint: "Saaf safed peeche, product bada" },
     { id: "asli", label: "4. PDF wali theme", hint: "Catalogue jaisi hai waisi, sirf saaf aur badi" },
   ];
-  var savedCompanies = PCT.storeGet("companies", []);
-  var companies = Array.from(new Set(PCT.KNOWN_COMPANIES.concat(savedCompanies)));
-  var company = PCT.storeGet("company", "CUTLERY GOODS");
-  var theme = PCT.storeGet("theme", "blur");
+  var savedCompanies = cleanNameList(PCT.storeGet("companies", []));
+  var removedCompanies = cleanNameList(PCT.storeGet("removedCompanies", []));
+  if (NEEDS_REPAIR) {
+    // default company galti se hatayi-list me pad gayi hon to wapas lao
+    removedCompanies = removedCompanies.filter(function (c) {
+      return PCT.KNOWN_COMPANIES.indexOf(c) < 0;
+    });
+    PCT.storeSet("removedCompanies", removedCompanies);
+  }
+  var companies = Array.from(new Set(PCT.KNOWN_COMPANIES.concat(savedCompanies)))
+    .filter(function (c) { return removedCompanies.indexOf(c) < 0; });
+  var savedCompany = PCT.storeGet("company", null);
+  var company = "";
+  if (typeof savedCompany === "string" && savedCompany) {
+    company = companies.indexOf(PCT.normName(savedCompany)) >= 0
+      ? PCT.normName(savedCompany) : "";
+  } else if (savedCompany !== "") {
+    company = companies.indexOf("CUTLERY GOODS") >= 0
+      ? "CUTLERY GOODS" : (companies[0] || "");
+  }
+  var pendingDeleteCompany = null;
+  var savedTheme = PCT.storeGet("theme", "blur");
+  var theme = THEMES.some(function (t) { return t.id === savedTheme; }) ? savedTheme : "blur";
   var products = [];
   var crops = {};
   var nextId = 1, seq = 0;
-  var knownKeys = PCT.storeGet("known", []);
+  var knownKeys = cleanStringList(PCT.storeGet("known", []));
   var downloaded = false;
   var DEFAULT_OVERLAY = { logoOn: true, shopOn: false, addressOn: false, offerOn: false,
     shop: "SHRI KRISHNA NX", address: "NANDURBAR", offer: "", logoDataUrl: "" };
-  var overlay = Object.assign({}, DEFAULT_OVERLAY, PCT.storeGet("overlay", {}));
+  var savedOverlay = cleanObject(PCT.storeGet("overlay", {}));
+  var overlay = {
+    logoOn: NEEDS_REPAIR ? true : savedBool(savedOverlay.logoOn, DEFAULT_OVERLAY.logoOn),
+    shopOn: savedBool(savedOverlay.shopOn, DEFAULT_OVERLAY.shopOn),
+    addressOn: savedBool(savedOverlay.addressOn, DEFAULT_OVERLAY.addressOn),
+    offerOn: savedBool(savedOverlay.offerOn, DEFAULT_OVERLAY.offerOn),
+    shop: savedString(savedOverlay.shop, DEFAULT_OVERLAY.shop),
+    address: savedString(savedOverlay.address, DEFAULT_OVERLAY.address),
+    offer: typeof savedOverlay.offer === "string" ? savedOverlay.offer : "",
+    logoDataUrl: typeof savedOverlay.logoDataUrl === "string" ? savedOverlay.logoDataUrl : "",
+  };
   // do alag category: "orderbook" aur "advertisement" — dono ka
   // kaam ek-dusre me nahi milta, sirf daali hui photo dono me chalti hai
   var mode = PCT.storeGet("mode", "orderbook") === "advertisement" ? "advertisement" : "orderbook";
@@ -2565,13 +2839,51 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     aisaMid1: "Natural Ingredients Ke Saath",
     aisaMid2: "Poori Dekhbhaal Ke Liye",
     aisaTagline: "Soft, Healthy Aur Glowing..." };
-  var savedAd = PCT.storeGet("ad", {});
-  var ad = Object.assign({}, DEFAULT_AD, savedAd);
-  ad.card = Object.assign({}, DEFAULT_CARD, savedAd.card || {});
-  if (!savedAd.headings || savedAd.headings.length !== 8) ad.headings = DEFAULT_AD.headings.slice();
-  ad.whatsapp = sahiNumber(savedAd.whatsapp);
-  ad.card.jewelleryNumber = sahiNumber(savedAd.card && savedAd.card.jewelleryNumber);
-  var companyPct = PCT.storeGet("companyPct", {});
+  var savedAd = cleanObject(PCT.storeGet("ad", {}));
+  var savedCard = cleanObject(savedAd.card);
+  var adCard = {
+    shopLine1: savedString(savedCard.shopLine1, DEFAULT_CARD.shopLine1),
+    shopLine2: savedString(savedCard.shopLine2, DEFAULT_CARD.shopLine2),
+    parlourLabel: savedString(savedCard.parlourLabel, DEFAULT_CARD.parlourLabel),
+    parlourName: savedString(savedCard.parlourName, DEFAULT_CARD.parlourName),
+    parlourNumber: savedString(savedCard.parlourNumber, DEFAULT_CARD.parlourNumber),
+    jewelleryLabel: savedString(savedCard.jewelleryLabel, DEFAULT_CARD.jewelleryLabel),
+    jewelleryName: savedString(savedCard.jewelleryName, DEFAULT_CARD.jewelleryName),
+    jewelleryNumber: sahiNumber(
+      typeof savedCard.jewelleryNumber === "string" ? savedCard.jewelleryNumber : ""),
+    addressLine: savedString(savedCard.addressLine, DEFAULT_CARD.addressLine),
+    handle: savedString(savedCard.handle, DEFAULT_CARD.handle),
+  };
+  var savedHeadings = cleanStringList(savedAd.headings);
+  var ad = {
+    offer: typeof savedAd.offer === "string" ? savedAd.offer : "",
+    // dukaan naam / number / address pehle se bhare hue aayenge
+    shop: savedString(savedAd.shop, DEFAULT_AD.shop),
+    tagline: savedString(savedAd.tagline, DEFAULT_AD.tagline),
+    whatsapp: sahiNumber(typeof savedAd.whatsapp === "string" ? savedAd.whatsapp : ""),
+    address: savedString(savedAd.address, DEFAULT_AD.address),
+    style: ["baingani", "safed", "sale", "storyboard", "aisa"].indexOf(savedAd.style) >= 0
+      ? savedAd.style : DEFAULT_AD.style,
+    size: savedAd.size === "square" ? "square" : "poster",
+    logoOn: NEEDS_REPAIR ? true : savedBool(savedAd.logoOn, DEFAULT_AD.logoOn),
+    mrpOn: savedBool(savedAd.mrpOn, DEFAULT_AD.mrpOn),
+    cardOn: savedBool(savedAd.cardOn, DEFAULT_AD.cardOn),
+    card: adCard,
+    headings: savedHeadings.length === 8 ? savedHeadings : DEFAULT_AD.headings.slice(),
+    benefits: typeof savedAd.benefits === "string" ? savedAd.benefits : "",
+    slogan: typeof savedAd.slogan === "string" ? savedAd.slogan : "",
+    aisaHook: savedString(savedAd.aisaHook, DEFAULT_AD.aisaHook),
+    aisaMid1: savedString(savedAd.aisaMid1, DEFAULT_AD.aisaMid1),
+    aisaMid2: savedString(savedAd.aisaMid2, DEFAULT_AD.aisaMid2),
+    aisaTagline: savedString(savedAd.aisaTagline, DEFAULT_AD.aisaTagline),
+  };
+  if (NEEDS_REPAIR) {
+    // repair pakki karo taaki aage delete/tick-band Vishal ki marzi rahe
+    PCT.storeSet("overlay", overlay);
+    PCT.storeSet("ad", ad);
+    PCT.storeSet(REPAIR_KEY, true);
+  }
+  var companyPct = cleanObject(PCT.storeGet("companyPct", {}));
   var adGallery = [];
   var adDirty = false;
   var adPreviewState = null;
@@ -2668,6 +2980,42 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     return msg ? msg.slice(0, 120) : "wajah samajh nahi aayi — internet check karke dobara koshish karo";
   }
   var pickedFiles = [];
+  // naam jodkar chun lo; pehle se ho to wahi chun lo
+  function joinCompany(rawName) {
+    var name = PCT.normName(rawName);
+    if (!name) return "";
+    if (removedCompanies.indexOf(name) >= 0) {
+      removedCompanies = removedCompanies.filter(function (c) { return c !== name; });
+      PCT.storeSet("removedCompanies", removedCompanies);
+    }
+    pendingDeleteCompany = null;
+    if (companies.indexOf(name) < 0) {
+      companies.push(name);
+      PCT.storeSet("companies", companies.filter(function (c) {
+        return PCT.KNOWN_COMPANIES.indexOf(c) < 0;
+      }));
+    }
+    company = name;
+    PCT.storeSet("company", company);
+    var box = $("new-company");
+    if (box) box.value = "";
+    renderCompanies();
+    return name;
+  }
+  // Box me naam likha ho aur +Jodo dabaye bina seedha PDF Choose
+  // (ya Upload) dabaye, to company apne-aap jud kar chun li jayegi
+  function ensureTypedCompany() {
+    var box = $("new-company");
+    var typed = box ? PCT.normName(box.value) : "";
+    if (!typed) return company;
+    var name = joinCompany(typed);
+    if (name) say(true, "✓ Company apne-aap jud gayi aur chun li gayi: " + name + " — ab file choose karo");
+    return name || company;
+  }
+  function openFilePicker() {
+    ensureTypedCompany();
+    $("file-input").click();
+  }
   function paintPicked(bad) {
     var label = pickedFiles.map(function (f) {
       return f.name + (f.size ? " (" + formatSize(f.size) + ")" : "");
@@ -2675,6 +3023,10 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     var card = $("picked-card");
     card.hidden = !pickedFiles.length;
     card.querySelector(".picked-name").textContent = "✓ File mil gayi: " + label;
+    var compText = "✓ Company: " + (company ||
+      "abhi chuni nahi hai — upar company chuno ya naam likho, wo apne-aap jud jayegi");
+    var cardComp = card.querySelector(".picked-company");
+    if (cardComp) cardComp.textContent = compText;
     var badEl = card.querySelector(".picked-bad");
     badEl.hidden = !(bad && bad.length);
     if (bad && bad.length) {
@@ -2683,12 +3035,15 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     var bar = $("picked-bar");
     bar.hidden = !pickedFiles.length;
     bar.querySelector(".picked-name").textContent = "✓ File mil gayi: " + label;
+    var barComp = bar.querySelector(".picked-company");
+    if (barComp) barComp.textContent = compText;
     if (pickedFiles.length) $("notice").hidden = true;
     statusPad();
   }
   // Step 1: file choose hote hi naam+size bade aksharon me dikhao.
   // Abhi kuch upload nahi hua — Step 2 dabane par kaam shuru hoga.
   function pickFiles(fileList) {
+    ensureTypedCompany();
     var list = Array.from(fileList || []);
     if (!list.length) return;
     var good = list.filter(function (f) { return isPdfFile(f) || isImageFile(f); });
@@ -2712,6 +3067,12 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     if (!pickedFiles.length) {
       say(false, "✕ Pehle Step 1 se PDF ya photo choose karo");
       $("upload-btn").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    ensureTypedCompany();
+    if (!company) {
+      say(false, "✕ Pehle upar company chuno, ya nayi company ka naam likho — wo apne-aap jud jayegi. Chuni hui file yahi rahegi, phir Step 2 dabana");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     var files = pickedFiles;
@@ -2777,22 +3138,66 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     statusPad();
   }
 
+  function deleteCompany(name) {
+    companies = companies.filter(function (c) { return c !== name; });
+    PCT.storeSet("companies", companies.filter(function (c) { return PCT.KNOWN_COMPANIES.indexOf(c) < 0; }));
+    if (removedCompanies.indexOf(name) < 0) removedCompanies.push(name);
+    PCT.storeSet("removedCompanies", removedCompanies);
+    if (company === name) { company = ""; PCT.storeSet("company", ""); }
+    pendingDeleteCompany = null;
+    renderCompanies();
+    say(true, "✓ Company hat gayi: " + name);
+  }
   function renderCompanies() {
     var box = $("companies");
     box.innerHTML = "";
+    $("company-none").hidden = !!company;
     companies.forEach(function (c) {
-      box.appendChild(el("button", {
-        type: "button",
-        class: "chip" + (c === company ? " on" : ""),
-        text: c,
-        onclick: function () {
-          company = c;
-          PCT.storeSet("company", c);
-          renderCompanies();
-          say(true, "✓ Company: " + c);
-        },
-      }));
+      var wrap = el("span", { class: "chip-wrap" }, [
+        el("button", {
+          type: "button",
+          class: "chip" + (c === company ? " on" : ""),
+          text: c,
+          "aria-pressed": c === company ? "true" : "false",
+          onclick: function () {
+            company = c;
+            pendingDeleteCompany = null;
+            PCT.storeSet("company", c);
+            renderCompanies();
+            say(true, "✓ Company: " + c);
+          },
+        }),
+        el("button", {
+          type: "button",
+          class: "chip-del",
+          text: "✕",
+          "aria-label": "Company hatao: " + c,
+          title: "Company hatao: " + c,
+          onclick: function () {
+            pendingDeleteCompany = c;
+            renderCompanies();
+            var cb = $("company-confirm");
+            if (cb && cb.scrollIntoView) cb.scrollIntoView({ behavior: "smooth", block: "center" });
+          },
+        }),
+      ]);
+      box.appendChild(wrap);
     });
+    var confirmBox = $("company-confirm");
+    confirmBox.innerHTML = "";
+    if (pendingDeleteCompany) {
+      var name = pendingDeleteCompany;
+      confirmBox.appendChild(el("div", { class: "company-confirm", role: "alertdialog", "aria-label": "Company hataye?" }, [
+        el("p", { text: "Company hataye? " + name }),
+        el("p", { class: "hint", text: "Ye naam company list se hat jayega aur dobara khulne par bhi nahi aayega." }),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", class: "btn red", text: "Haan, hata do",
+            onclick: function () { deleteCompany(name); } }),
+          el("button", { type: "button", class: "btn", text: "Nahi, rehne do",
+            onclick: function () { pendingDeleteCompany = null; renderCompanies(); } }),
+        ]),
+      ]));
+    }
   }
   function renderThemes() {
     var box = $("themes");
@@ -2817,17 +3222,404 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     });
   }
 
-  function dupIds() {
-    var seen = {}, dups = {};
-    var known = {};
-    knownKeys.forEach(function (k) { known[k] = 1; });
+  // ---------- duplicate product check ----------
+  // Ek hi company me ek hi naam (ALL CAPITAL mila kar) + ek hi size
+  // dobara aaye to duplicate. Size alag ho to duplicate nahi.
+  // Duplicate apne-aap add nahi hoga (file me nahi jayega) —
+  // "Phir Bhi Add Karo" dabane par hi jayega.
+  function isKnownDup(p) {
+    if (!p.name.trim()) return false;
+    for (var i = 0; i < knownKeys.length; i++) {
+      var k = PCT.parseKnownKey(knownKeys[i]);
+      if (PCT.normName(k.company) !== PCT.normName(p.company)) continue;
+      if (PCT.normName(k.name) !== PCT.normName(p.name)) continue;
+      if (k.size === null) {
+        if (!PCT.normSize(p.size)) return true;
+      } else if (PCT.normSize(k.size) === PCT.normSize(p.size)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function dupInfo() {
+    var seen = {}, ids = {}, reasons = {};
     products.forEach(function (p) {
       if (!p.name.trim()) return;
-      var k = PCT.dupKey(p.company, p.name, p.mrp);
-      if (seen[k] || known[k]) dups[p.id] = 1;
-      else seen[k] = 1;
+      var k = PCT.nameSizeKey(p.company, p.name, p.size);
+      var first = seen[k];
+      if (!first) seen[k] = p;
+      if (p.dupAllow) return;
+      if (first && first.id !== p.id) {
+        ids[p.id] = 1;
+        reasons[p.id] = "yehi naam" + (p.size.trim() ? " aur size " + PCT.normName(p.size) : "") +
+          " upar wale product me pehle se hai";
+      } else if (isKnownDup(p)) {
+        ids[p.id] = 1;
+        reasons[p.id] = "ye pehle Orderbook me lag chuka hai";
+      }
     });
-    return dups;
+    return { ids: ids, reasons: reasons };
+  }
+  function dupIds() { return dupInfo().ids; }
+  function dupLabel(p) {
+    return PCT.normName(p.name) + (p.size.trim() ? " (" + PCT.normName(p.size) + ")" : "");
+  }
+  function warnIfDup(p) {
+    var info = dupInfo();
+    if (!info.ids[p.id]) return false;
+    say(false, "⚠ Ye product pehle se hai: " + dupLabel(p) + " — " +
+      (info.reasons[p.id] || "duplicate hai") +
+      ". Duplicate apne-aap add nahi hoga aur file me nahi jayega. Alag product hai to card par \"Phir Bhi Add Karo\" dabao, galti se aaya hai to \"Duplicate Hatao\" dabao, alag design hai to naam ke aage number likh do (jaise " +
+      PCT.normName(p.name) + " 2).");
+    return true;
+  }
+  function allowDup(p) {
+    p.dupAllow = true;
+    renderProducts();
+    say(true, "✓ Phir bhi add kar diya: " + dupLabel(p) +
+      " — ye duplicate hote hue bhi Orderbook file me jayega");
+  }
+  function removeProductById(id) {
+    products = products.filter(function (x) { return x.id !== id; });
+    delete crops[id];
+    renderProducts();
+  }
+  function removeAllDups() {
+    var ids = dupIds();
+    var count = Object.keys(ids).length;
+    if (!count) { say(true, "✓ Koi duplicate nahi hai"); return; }
+    products = products.filter(function (x) { return !ids[x.id]; });
+    Object.keys(ids).forEach(function (id) { delete crops[id]; });
+    renderProducts();
+    say(true, "✓ " + count + " duplicate hata diye — baaki product waise ke waise hain");
+  }
+  function renderDupPanel(info) {
+    var panel = $("dup-panel");
+    if (!panel) return;
+    var dups = products.filter(function (p) { return info.ids[p.id]; });
+    panel.hidden = !dups.length;
+    panel.innerHTML = "";
+    if (!dups.length) return;
+    panel.appendChild(el("p", { class: "bold", style: "margin:0;font-size:20px;color:#b91c1c",
+      text: "⚠ Ye product pehle se hai — " + dups.length + " duplicate mile" }));
+    var ul = el("ul", { style: "margin:8px 0;padding-left:24px;font-weight:600" });
+    dups.forEach(function (p) {
+      ul.appendChild(el("li", { text: dupLabel(p) + " — " + (info.reasons[p.id] || "duplicate hai") }));
+    });
+    panel.appendChild(ul);
+    panel.appendChild(el("p", { style: "margin:0",
+      text: "Duplicate apne-aap add nahi honge aur Orderbook file me nahi jayenge. Har duplicate ke card par \"Phir Bhi Add Karo\" ya \"Duplicate Hatao\" dabao." }));
+    panel.appendChild(el("button", { type: "button", class: "btn red wide",
+      text: "🗑 Saare Duplicate Hatao (" + dups.length + ")",
+      "aria-label": "Saare duplicate hatao",
+      onclick: removeAllDups }));
+  }
+
+  // ---------- rate list photo se rate bharna ----------
+  // Rate list ki photo/PDF choose karo, Upload dabao, padhi hui
+  // list pehle dikhegi — check karke OK dabane par hi matching
+  // product me MRP/rate bharega. Rate kabhi photo/WhatsApp/
+  // advertisement par nahi jayega, sirf Orderbook file ke andar.
+  var rateRows = [];
+  var ratePicked = [];
+  var nextRateRowId = 1;
+  function sizeInName(name) {
+    var m = PCT.normName(name).match(/(\d+(?:\.\d+)?)\s*(ML|LTR|LITRE|KG|GMS|GM|G|PCS|PIECE|PC|L)\b/);
+    return m ? PCT.normSize(m[1] + m[2]) : "";
+  }
+  function rateMatchScore(row, prod) {
+    if (!row.name.trim() || !prod.name.trim()) return -1;
+    var rowSize = PCT.normSize(row.size);
+    var prodSize = PCT.normSize(prod.size) || sizeInName(prod.name);
+    if (rowSize && prodSize && rowSize !== prodSize) return -1;
+    var a = PCT.normName(row.name), b = PCT.normName(prod.name);
+    if (a === b) return 100;
+    if (a.length >= 4 && b.length >= 4 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) return 82;
+    function tok(t) {
+      var set = {};
+      t.split(/[^A-Z0-9]+/).forEach(function (w) { if (w.length >= 2) set[w] = 1; });
+      return set;
+    }
+    var ta = tok(a), tb = tok(b);
+    var na = Object.keys(ta).length, nb = Object.keys(tb).length;
+    if (!na || !nb) return -1;
+    var common = 0;
+    Object.keys(ta).forEach(function (w) { if (tb[w]) common++; });
+    return Math.round((common / Math.max(na, nb)) * 100);
+  }
+  function suggestedRateMatch(row) {
+    var sameCompany = products.filter(function (q) {
+      return PCT.normName(q.company) === PCT.normName(company);
+    });
+    var pool = sameCompany.length ? sameCompany : products;
+    var bestId = null, bestScore = 49;
+    pool.forEach(function (prod) {
+      var score = rateMatchScore(row, prod);
+      if (score > bestScore) { bestScore = score; bestId = prod.id; }
+    });
+    return bestId;
+  }
+  function effectiveRateMatch(row) {
+    return row.matchManual ? row.matchId : suggestedRateMatch(row);
+  }
+  function addRateRows(rows) {
+    rows.forEach(function (r) {
+      rateRows.push({ id: nextRateRowId++, name: r.name, size: r.size, mrp: r.mrp,
+        rate: r.rate, off: r.off, raw: r.raw, include: true,
+        matchId: null, matchManual: false });
+    });
+    renderRateReview();
+  }
+  function pickRateFiles(fileList) {
+    var list = Array.from(fileList || []);
+    if (!list.length) return;
+    var good = list.filter(function (f) { return isPdfFile(f) || isImageFile(f); });
+    var bad = list.filter(function (f) { return !isPdfFile(f) && !isImageFile(f); })
+      .map(function (f) { return f.name; });
+    if (!good.length) {
+      ratePicked = [];
+      paintRatePicked();
+      say(false, "✕ Ye file nahi chalegi: " + bad.join(", ") +
+        " — rate list ki photo (JPG/PNG) ya PDF choose karo");
+      return;
+    }
+    ratePicked = good;
+    $("notice").hidden = true;
+    statusPad();
+    paintRatePicked();
+    setTimeout(function () {
+      $("rate-picked-card").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("rate-start-btn").focus({ preventScroll: true });
+    }, 80);
+  }
+  function paintRatePicked() {
+    var card = $("rate-picked-card");
+    card.hidden = !ratePicked.length;
+    if (ratePicked.length) {
+      card.querySelector(".picked-name").textContent = "✓ Rate list file mil gayi: " +
+        ratePicked.map(function (f) {
+          return f.name + (f.size ? " (" + formatSize(f.size) + ")" : "");
+        }).join(", ");
+    }
+  }
+  function startRatePicked() {
+    if (!ratePicked.length) {
+      say(false, "✕ Pehle rate list ki photo/PDF choose karo");
+      return;
+    }
+    var files = ratePicked;
+    ratePicked = [];
+    paintRatePicked();
+    $("notice").hidden = true;
+    statusPad();
+    var fileLabel = files.map(function (f) {
+      return f.name + (f.size ? " (" + formatSize(f.size) + ")" : "");
+    }).join(", ");
+    busy("Rate list padhna shuru ho gaya hai, ruko…", 0, 0, fileLabel);
+    var rows = [], failed = "", failedWhy = "";
+    var chain = new Promise(function (r) { setTimeout(r, 60); });
+    files.forEach(function (file) {
+      chain = chain.then(function () {
+        if (isPdfFile(file)) {
+          busy("Rate list PDF khol rahi hoon — internet se PDF padhne wala hissa aayega, thoda ruko…", 0, 0, fileLabel);
+          return PCT.pdfToPages(file, function (page, tot) {
+            busy("Rate list PDF padh rahi hoon — page " + page + "/" + tot, page, tot, fileLabel);
+          }).then(function (pages) {
+            var pageChain = Promise.resolve();
+            pages.forEach(function (page, i) {
+              pageChain = pageChain.then(function () {
+                busy("Rate list ke page " + (i + 1) + "/" + pages.length +
+                  " ke naam aur rate padh rahi hoon (internet lagega)…", i + 1, pages.length, fileLabel);
+                return PCT.ocrText(page).then(function (ocr) {
+                  rows = rows.concat(PCT.parseRateListText(ocr.text));
+                });
+              });
+            });
+            return pageChain;
+          }).catch(function (e) { failed = file.name; failedWhy = failReason(e, true); });
+        }
+        if (isImageFile(file)) {
+          busy("Rate list photo ke naam aur rate padh rahi hoon (internet lagega)…", 0, 0, fileLabel);
+          return PCT.fileToImage(file).then(function (img) {
+            return PCT.ocrText(PCT.imageToCanvas(img, 2200));
+          }).then(function (ocr) {
+            rows = rows.concat(PCT.parseRateListText(ocr.text));
+          }).catch(function (e) { failed = file.name; failedWhy = failReason(e, false); });
+        }
+        failed = file.name;
+        failedWhy = "ye PDF ya photo nahi hai";
+        return null;
+      });
+    });
+    return chain.then(function () {
+      busy("");
+      if (rows.length) {
+        addRateRows(rows);
+        var matched = rows.filter(function (r) { return suggestedRateMatch(r) !== null; }).length;
+        say(true, "✓ Ho gaya! " + fileLabel + " se " + rows.length +
+          " line padhi — neeche list me dikh rahi hain. Naam, MRP aur rate check karo, galat padha ho to wahi theek kar do. " +
+          (products.length
+            ? matched + " ka matching product mil gaya hai."
+            : "Abhi product photo nahi daale hain — pehle product daalo, match apne-aap ho jayega.") +
+          " OK dabane par hi rate bharega, usse pehle kuch nahi badlega. Ek hi number wali line me number Rate me rakha hai — wo MRP ho to MRP wale khane me likh do." +
+          (failed ? " ⚠ " + failed + " nahi khula — wajah: " + failedWhy + "." : ""));
+        setTimeout(function () {
+          $("rate-review").scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 150);
+      } else {
+        say(false, failed
+          ? "✕ Rate list nahi padhi gayi — " + failed + ": " + failedWhy +
+            ". Internet check karke saaf, seedhi rate list photo dobara choose karo. Chaaho to neeche \"Rate list likh kar / paste karke banao\" me line haath se likh do."
+          : "✕ Rate list me naam-rate wali koi line padhi nahi gayi. Photo saaf aur seedha karke dobara choose karo — har line me product naam aur rate saaf dikhna chahiye. Chaaho to neeche line haath se likh / paste kar do.");
+        $("rate-list-section").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+  }
+  function renderRateReview() {
+    var box = $("rate-review");
+    if (!box) return;
+    box.hidden = !rateRows.length;
+    box.innerHTML = "";
+    if (!rateRows.length) return;
+    box.appendChild(el("p", { class: "bold", style: "margin:0;font-size:20px",
+      text: "Rate list se padha hua — check karo (" + rateRows.length + " line)" }));
+    box.appendChild(el("p", { class: "dim small",
+      text: "Galat padha ho to yahi theek kar do. Jis line ka tick laga hai aur matching product mila hai, OK dabane par usi me MRP/rate bharega. Match galat lage to product khud chun do, ya tick hata do." }));
+    rateRows.forEach(function (row) {
+      var wrap = el("div", { class: "rate-row" });
+      var head = el("label", { class: "check", style: "margin-top:0;align-items:flex-start" });
+      var tick = el("input", { type: "checkbox",
+        "aria-label": (row.name || "Rate list line") + " ka rate bharo" });
+      tick.checked = row.include;
+      tick.addEventListener("change", function () { row.include = tick.checked; });
+      head.appendChild(tick);
+      var headText = el("span", { class: "bold", text: row.name || "Naam likho" });
+      if (row.raw && row.raw.toUpperCase() !== row.name) {
+        headText.appendChild(el("span", { class: "dim small",
+          style: "display:block;font-weight:600;word-break:break-all",
+          text: "Photo me padha: " + row.raw }));
+      }
+      head.appendChild(headText);
+      wrap.appendChild(head);
+      var nameField = field("Product ka naam", row.name, function (v, input) {
+        row.name = v.toUpperCase(); input.value = row.name;
+      }, { placeholder: "NAAM LIKHO", id: "rate-name-" + row.id });
+      wrap.appendChild(nameField);
+      var grid = el("div", { class: "grid2" });
+      grid.appendChild(field("Size", row.size, function (v, input) {
+        row.size = v.toUpperCase(); input.value = row.size;
+      }, { placeholder: "jaise 100ML", id: "rate-size-" + row.id }));
+      grid.appendChild(field("MRP ₹", row.mrp, function (v, input) {
+        row.mrp = numClean(v); input.value = row.mrp;
+      }, { inputmode: "decimal", placeholder: "printed wala", id: "rate-mrp-" + row.id }));
+      grid.appendChild(field("Rate ₹", row.rate, function (v, input) {
+        row.rate = numClean(v); input.value = row.rate;
+      }, { inputmode: "decimal", placeholder: "rate likho", id: "rate-rate-" + row.id }));
+      grid.appendChild(field("% kam", row.off, function (v, input) {
+        row.off = numClean(v); input.value = row.off;
+      }, { inputmode: "decimal", placeholder: "jaise 25", id: "rate-off-" + row.id }));
+      wrap.appendChild(grid);
+      var mid = effectiveRateMatch(row);
+      var matched = mid === null ? null : products.find(function (q) { return q.id === mid; });
+      var matchWrap = el("div", { class: "field" });
+      matchWrap.appendChild(el("label", { text: "Kis product me bhare?" }));
+      var select = el("select", { id: "rate-match-" + row.id,
+        "aria-label": (row.name || "Rate list line") + " kis product me bhare" });
+      select.appendChild(el("option", { value: "",
+        text: "— koi match nahi, ye line chhod do —" }));
+      products.forEach(function (q) {
+        select.appendChild(el("option", { value: String(q.id),
+          text: q.company + ": " + (q.name || "(bina naam)") +
+            (q.size.trim() ? " (" + PCT.normName(q.size) + ")" : "") }));
+      });
+      select.value = mid === null ? "" : String(mid);
+      select.addEventListener("change", function () {
+        row.matchId = select.value ? Number(select.value) : null;
+        row.matchManual = true;
+        renderRateReview();
+      });
+      matchWrap.appendChild(select);
+      matchWrap.appendChild(el("p", { class: "small bold",
+        style: "color:" + (matched ? "#15803d" : "#b91c1c") + ";margin:6px 0 0",
+        text: matched
+          ? "✓ Match mil gaya: " + dupLabel(matched) + " — OK dabane par isme MRP/rate bharega"
+          : products.length
+            ? "⚠ Matching product nahi mila — upar se product khud chun do, ya naam theek karo"
+            : "⚠ Abhi product photo nahi daale hain — pehle product daalo, match apne-aap ho jayega" }));
+      wrap.appendChild(matchWrap);
+      wrap.appendChild(el("button", { type: "button", class: "btn white wide",
+        style: "color:#b91c1c", text: "🗑 Ye Line Hatao",
+        "aria-label": (row.name || "Rate list line") + " hatao",
+        onclick: function () {
+          rateRows = rateRows.filter(function (r) { return r.id !== row.id; });
+          renderRateReview();
+          say(true, "✓ Ye line hata di");
+        } }));
+      box.appendChild(wrap);
+    });
+    box.appendChild(el("button", { type: "button", class: "btn green big",
+      style: "margin-top:16px", text: "✓ OK — Matching Product Me Rate Bhar Do",
+      "aria-label": "OK matching product me rate bhar do",
+      onclick: applyRateRows }));
+    var rowBtns = el("div", { class: "row" });
+    rowBtns.appendChild(el("button", { type: "button", class: "btn white",
+      text: "＋ Ek Line Haath Se Jodo", "aria-label": "Ek line haath se jodo",
+      onclick: function () {
+        addRateRows([{ name: "", size: "", mrp: "", rate: "", off: "", raw: "" }]);
+        say(true, "✓ Khali line jud gayi — naam aur rate haath se likh do");
+      } }));
+    rowBtns.appendChild(el("button", { type: "button", class: "btn white",
+      style: "color:#b91c1c", text: "List Saaf Karo", "aria-label": "Rate list saaf karo",
+      onclick: function () {
+        rateRows = [];
+        renderRateReview();
+        say(true, "✓ Rate list saaf kar di — product ke rate waise ke waise hain");
+      } }));
+    box.appendChild(rowBtns);
+  }
+  function applyRateRows() {
+    if (!rateRows.length) {
+      say(false, "✕ Pehle rate list photo daalo ya line haath se jodo");
+      return;
+    }
+    if (!products.length) {
+      say(false, "✕ Abhi koi product nahi hai — pehle upar se product photo/PDF daalo, phir yahan OK dabao. Padhi hui list yahi rahegi");
+      return;
+    }
+    var doneIds = {}, doneNames = [], binaMatch = 0, binaTick = 0;
+    rateRows.forEach(function (row) {
+      if (!row.include) { binaTick++; return; }
+      var mid = effectiveRateMatch(row);
+      var prod = mid === null ? null : products.find(function (q) { return q.id === mid; });
+      if (!prod) { binaMatch++; return; }
+      if (row.mrp.trim()) prod.mrp = row.mrp.trim();
+      if (row.rate.trim()) {
+        prod.rate = row.rate.trim();
+        prod.off = "";
+      } else if (row.off.trim() && prod.mrp) {
+        prod.off = row.off.trim();
+        prod.rate = PCT.rateFromMrp(prod.mrp, row.off.trim());
+      }
+      if (row.size.trim() && !prod.size.trim()) prod.size = PCT.normName(row.size);
+      doneIds[row.id] = 1;
+      doneNames.push(PCT.normName(prod.name) || row.name);
+    });
+    var doneCount = Object.keys(doneIds).length;
+    if (!doneCount) {
+      say(false, "✕ Rate nahi bhara — " +
+        (binaMatch ? binaMatch + " line ka matching product nahi mila, list me product khud chun do. " : "") +
+        (binaTick ? binaTick + " line par tick nahi hai. " : "") +
+        "Check karke phir OK dabao");
+      return;
+    }
+    rateRows = rateRows.filter(function (r) { return !doneIds[r.id]; });
+    renderProducts();
+    renderRateReview();
+    say(true, "✓ OK ho gaya! " + doneCount + " product me MRP/rate bhar diya: " +
+      doneNames.join(", ") +
+      ". Rate sirf Orderbook file ke andar jayega — photo, WhatsApp aur advertisement par kabhi nahi aayega." +
+      (binaMatch ? " " + binaMatch + " line ka match nahi mila, wo list me reh gayi — product chun kar phir OK dabao." : "") +
+      (binaTick ? " " + binaTick + " line tick bina thi, wo bhi list me reh gayi." : ""));
   }
 
   function field(labelText, value, oninput, attrs) {
@@ -3124,7 +3916,9 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     var noProd = $("ad-no-products");
     if (noProd) noProd.hidden = products.length > 0;
     list.innerHTML = "";
-    var dups = dupIds();
+    var dup = dupInfo();
+    var dups = dup.ids;
+    renderDupPanel(dup);
     products.forEach(function (p, i) {
       var card = el("article", { class: "card" + (dups[p.id] ? " dup" : "") });
       card.dataset.productId = p.id;
@@ -3147,12 +3941,39 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       top.appendChild(img);
       var right = el("div", { class: "card-right" });
       right.appendChild(el("p", { class: "dim bold", text: (i + 1) + ". " + p.company }));
-      right.appendChild(field("Product ka naam", p.name, function (v, input) {
-        p.name = v.toUpperCase();
+      var nameField = field("Product ka naam", p.name, function (v, input) {
+        var naya = v.toUpperCase();
+        if (PCT.normName(naya) !== PCT.normName(p.name)) p.dupAllow = false;
+        p.name = naya;
         input.value = p.name;
         refreshDupMarks();
-      }, { placeholder: "NAAM LIKHO", id: "name-" + p.id }));
-      if (dups[p.id]) right.appendChild(el("p", { class: "dup-warn ob-only", text: "⚠ Ye pehle se hai — duplicate hai, file me nahi jayega" }));
+      }, { placeholder: "NAAM LIKHO", id: "name-" + p.id });
+      nameField.querySelector("input").addEventListener("blur", function () { warnIfDup(p); });
+      right.appendChild(nameField);
+      if (dups[p.id]) {
+        var dupBox = el("div", { class: "dup-box ob-only" });
+        dupBox.appendChild(el("p", { class: "bold", style: "margin:0;color:#b91c1c;font-size:17px",
+          text: "⚠ Ye product pehle se hai" }));
+        dupBox.appendChild(el("p", { class: "small bold", style: "margin:4px 0 0",
+          text: (dup.reasons[p.id] || "duplicate hai") +
+            " — duplicate apne-aap add nahi hoga, file me nahi jayega." }));
+        dupBox.appendChild(el("button", { type: "button", class: "btn green wide",
+          text: "✓ Phir Bhi Add Karo",
+          "aria-label": p.name + " phir bhi add karo",
+          onclick: function () { allowDup(p); } }));
+        dupBox.appendChild(el("button", { type: "button", class: "btn red wide",
+          text: "🗑 Duplicate Hatao",
+          "aria-label": p.name + " duplicate hatao",
+          onclick: function () {
+            removeProductById(p.id);
+            say(true, "✓ Duplicate hata diya");
+          } }));
+        right.appendChild(dupBox);
+      }
+      if (p.dupAllow && p.name.trim()) {
+        right.appendChild(el("p", { class: "small bold ob-only", style: "color:#15803d;margin:6px 0 0",
+          text: "✓ Duplicate hote hue bhi add hoga — tumne \"Phir Bhi Add Karo\" dabaya tha" }));
+      }
       top.appendChild(right);
       card.appendChild(top);
 
@@ -3191,9 +4012,14 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       grid2.appendChild(field("Category (kram ke liye)", p.category, function (v, input) {
         p.category = v.toUpperCase(); input.value = p.category;
       }, { placeholder: "jaise CHAIR, CREAM", id: "cat-" + p.id }));
-      grid2.appendChild(field("Size", p.size, function (v, input) {
-        p.size = v.toUpperCase(); input.value = p.size;
-      }, { placeholder: "jaise 100ML", id: "size-" + p.id }));
+      var sizeField = field("Size", p.size, function (v, input) {
+        var nayaSize = v.toUpperCase();
+        if (PCT.normSize(nayaSize) !== PCT.normSize(p.size)) p.dupAllow = false;
+        p.size = nayaSize; input.value = p.size;
+        refreshDupMarks();
+      }, { placeholder: "jaise 100ML", id: "size-" + p.id });
+      sizeField.querySelector("input").addEventListener("blur", function () { warnIfDup(p); });
+      grid2.appendChild(sizeField);
       card.appendChild(grid2);
 
       var rate4 = el("details", { class: "inner ob-only" });
@@ -3518,6 +4344,13 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       if (again && again.getClientRects().length) again.focus({ preventScroll: true });
     }
     $("steps").hidden = !downloaded;
+    // product badle to rate list ka match bhi taza ho jaye — par
+    // rate list me likh rahe ho to wahan ka likhna na ruke
+    var active = document.activeElement;
+    var rateBox = $("rate-review");
+    if (rateRows.length && rateBox && !(active && rateBox.contains(active))) {
+      renderRateReview();
+    }
   }
   // naam/MRP badalne par sirf duplicate nishan taza karo (poora render nahi, likhna na ruke)
   var dupTimer = null;
@@ -3596,14 +4429,32 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
         }).catch(function () { /* naam haath se likha jayega */ });
       });
     });
-    return chain;
+    return chain.then(function () {
+      // naam padhte hi duplicate check — ek hi naam+size dobara
+      // aaya ho to saaf warning, duplicate apne-aap add nahi hoga
+      var info = dupInfo();
+      var dupNames = items.filter(function (it) { return info.ids[it.id]; })
+        .map(function (it) { return dupLabel(it); });
+      if (dupNames.length) {
+        renderProducts();
+        say(false, "⚠ Ye product pehle se hai — " + dupNames.length +
+          " duplicate mile: " + dupNames.join(", ") +
+          ". Duplicate apne-aap add nahi honge, file me nahi jayenge. Card par \"Phir Bhi Add Karo\" ya \"Duplicate Hatao\" dabao.");
+      }
+    });
   }
 
   // Step 2: Upload dabate hi turant neeche chipki badi patti —
   // logo, file ka naam, chalta hua second, kitna ho gaya.
   function processFiles(fileList) {
+    ensureTypedCompany();
     var files = Array.from(fileList || []);
     if (!files.length) return Promise.resolve();
+    if (!company) {
+      say(false, "✕ Pehle upar company chuno, ya nayi company ka naam likho — wo apne-aap jud jayegi");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return Promise.resolve();
+    }
     downloaded = false;
     $("lag-gaya-list").hidden = true;
     var total = 0, allAdded = [], failed = "", failedWhy = "";
@@ -3793,7 +4644,7 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       var tag = (target && target.tagName) || "";
       if ((e.ctrlKey || e.metaKey) && ["o", "O", "u", "U"].indexOf(e.key) >= 0) {
         e.preventDefault();
-        $("file-input").click();
+        openFilePicker();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
@@ -3801,7 +4652,7 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
         if (pickedFiles.length) startPicked();
         else if (mode === "advertisement" && products.length) makeAllAds();
         else if (products.length) $("make-file").click();
-        else $("file-input").click();
+        else openFilePicker();
         return;
       }
       if (e.altKey && ["1", "2", "3", "4"].indexOf(e.key) >= 0) {
@@ -3885,11 +4736,38 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
   }
 
   function init() {
-    initPcControls();
-    loadLogo();
+    // Sabse pehle company/theme button, category aur bhari hui
+    // setting — baad ka koi hissa fail ho jaye to bhi ye dikhega
+    // (video me yahi sab gayab tha)
+    function safeInit(fn) { try { fn(); } catch (e) { /* baaki tool chalta rahe */ } }
+    safeInit(renderCompanies);
+    safeInit(renderThemes);
+    safeInit(function () { applyMode(false); });
+    safeInit(function () {
+      $("ad-shop").value = ad.shop;
+      $("ad-tagline").value = ad.tagline;
+      $("ad-whatsapp").value = ad.whatsapp;
+      $("ad-address").value = ad.address;
+      $("ad-logo-on").checked = ad.logoOn;
+      $("ad-mrp-on").checked = ad.mrpOn;
+      $("ov-logo").checked = overlay.logoOn;
+      $("ov-shop").value = overlay.shop;
+      $("ov-shop").hidden = !overlay.shopOn;
+      $("ov-address").value = overlay.address;
+      $("ov-address").hidden = !overlay.addressOn;
+      $("ov-offer").hidden = !overlay.offerOn;
+      $("dl-logo").checked = overlay.logoOn;
+      $("dl-offer").hidden = !overlay.offerOn;
+    });
+    safeInit(initPcControls);
+    safeInit(function () {
+      var lp = loadLogo();
+      if (lp && lp.catch) lp.catch(function () {});
+    });
     // category tabs — advertisement alag, Orderbook alag
     $("cat-orderbook").addEventListener("click", function () { setMode("orderbook", true); });
     $("cat-advertisement").addEventListener("click", function () { setMode("advertisement", true); });
+    try {
     // advertisement setting
     $("ad-offer").value = ad.offer;
     $("ad-shop").value = ad.shop;
@@ -4072,7 +4950,9 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       changeAd({ benefits: e.target.value });
       $("story-benefits").value = e.target.value;
     });
-    applyMode(false);
+    } catch (e) { /* advertisement setting fail ho to bhi baaki tool chale */ }
+    safeInit(function () { applyMode(false); });
+    try {
     // overlay settings
     $("ov-logo").checked = overlay.logoOn;
     $("ov-shop-on").checked = overlay.shopOn;
@@ -4167,34 +5047,50 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       $("ov-address").hidden = !e.target.checked;
       changeOverlay({ addressOn: e.target.checked });
     });
-    renderCompanies();
-    renderThemes();
-    renderProducts();
+    } catch (e) { /* overlay setting fail ho to bhi baaki tool chale */ }
+    safeInit(renderCompanies);
+    safeInit(renderThemes);
+    safeInit(renderProducts);
 
     $("add-company").addEventListener("click", function () {
-      var name = PCT.normName($("new-company").value);
+      var name = joinCompany($("new-company").value);
       if (!name) { say(false, "✕ Pehle nayi company ka naam likho"); return; }
-      if (companies.indexOf(name) < 0) {
-        companies.push(name);
-        PCT.storeSet("companies", companies.filter(function (c) { return PCT.KNOWN_COMPANIES.indexOf(c) < 0; }));
-      }
-      company = name;
-      PCT.storeSet("company", company);
-      $("new-company").value = "";
-      renderCompanies();
       say(true, "✓ Company set ho gayi: " + name);
     });
     $("new-company").addEventListener("input", function (e) { e.target.value = e.target.value.toUpperCase(); });
 
     var fileInput = $("file-input");
-    $("upload-btn").addEventListener("click", function () { fileInput.click(); });
+    $("upload-btn").addEventListener("click", openFilePicker);
     $("start-upload-btn").addEventListener("click", startPicked);
     $("start-upload-bar").addEventListener("click", startPicked);
-    $("picked-again").addEventListener("click", function () { fileInput.click(); });
+    $("picked-again").addEventListener("click", openFilePicker);
     fileInput.addEventListener("change", function () {
       var files = Array.from(fileInput.files || []);
       fileInput.value = "";
       if (files.length) pickFiles(files);
+    });
+
+    var rateFileInput = $("rate-file-input");
+    $("rate-choose-btn").addEventListener("click", function () { rateFileInput.click(); });
+    $("rate-picked-again").addEventListener("click", function () { rateFileInput.click(); });
+    $("rate-start-btn").addEventListener("click", startRatePicked);
+    rateFileInput.addEventListener("change", function () {
+      var files = Array.from(rateFileInput.files || []);
+      rateFileInput.value = "";
+      if (files.length) pickRateFiles(files);
+    });
+    $("rate-paste-btn").addEventListener("click", function () {
+      var rows = PCT.parseRateListText($("rate-paste").value);
+      if (!rows.length) {
+        say(false, "✕ Likhi hui line samajh nahi aayi — har line me aise likho: JOVEES FACE WASH 100ML 250 180 (naam, size, MRP, rate)");
+        return;
+      }
+      addRateRows(rows);
+      $("rate-paste").value = "";
+      say(true, "✓ " + rows.length + " line list me jud gayi — neeche check karke OK dabao, tabhi rate bharega");
+      setTimeout(function () {
+        $("rate-review").scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
     });
 
     $("drive-btn").addEventListener("click", function () {
@@ -4271,6 +5167,10 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       if (!named.length) { say(false, "✕ Pehle har product ka naam likho, phir file banegi"); return; }
       var dups = dupIds();
       var clean = named.filter(function (p) { return !dups[p.id]; });
+      if (!clean.length) {
+        say(false, "✕ File nahi bani — naam wale saare product duplicate hain, duplicate apne-aap add nahi hote. Card par \"Phir Bhi Add Karo\" dabao ya naam/size theek karo, phir file banao");
+        return;
+      }
       var json = PCT.buildImportJson(clean);
       var date = new Date().toISOString().slice(0, 10);
       var bits = ["File taiyaar hai — " + clean.length + " product"];
@@ -4280,7 +5180,12 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       if (clean.length - rateBhare) bits.push((clean.length - rateBhare) + " ka rate khali (Orderbook me bharna)");
       if (shadeWale) bits.push(shadeWale + " product ke shade bhi jayenge");
       var dupCount = Object.keys(dups).length;
-      if (dupCount) bits.push(dupCount + " duplicate chhod diye");
+      if (dupCount) {
+        var dupNaam = products.filter(function (p) { return dups[p.id]; })
+          .map(function (p) { return dupLabel(p); });
+        bits.push(dupCount + " duplicate chhod diye (" + dupNaam.join(", ") +
+          ") — add karna ho to card par \"Phir Bhi Add Karo\" dabakar file dobara banao");
+      }
       if (products.length - named.length) bits.push((products.length - named.length) + " bina naam wale chhod diye");
       PCT.downloadText(
         "orderbook-import-" + company.toLowerCase().replace(/\s+/g, "-") + "-" + date + ".json",
@@ -4304,7 +5209,7 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       var dups = dupIds();
       var keys = products
         .filter(function (p) { return p.name.trim() && !dups[p.id]; })
-        .map(function (p) { return PCT.dupKey(p.company, p.name, p.mrp); });
+        .map(function (p) { return PCT.knownDupKey(p.company, p.name, p.size, p.mrp); });
       knownKeys = Array.from(new Set(knownKeys.concat(keys)));
       PCT.storeSet("known", knownKeys);
       var sources = Array.from(new Set(products.map(function (p) { return p.source; })));

@@ -380,6 +380,28 @@
     .btn, .card, summary::after { transition:none !important; }
     .btn:hover, .card:hover { transform:none !important; }
   }
+
+  /* ---------- Teeno update 31 Dec 2026: professional + easy ---------- */
+  html{scroll-behavior:smooth}
+  .pct-hero{background:radial-gradient(420px 220px at 92% -40px,rgba(246,196,83,.55),transparent 62%),radial-gradient(380px 260px at -60px 110%,rgba(124,58,237,.65),transparent 62%),linear-gradient(135deg,#1d084d,#3d1a96 55%,#5b21b6)}
+  .pct-hero .lead{font-size:clamp(25px,6vw,36px)}
+  .pct-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .pct-quick button{border:0;border-radius:20px;padding:16px 8px;min-height:76px;font-weight:900;font-size:17px;line-height:1.25;cursor:pointer;box-shadow:0 14px 28px rgba(42,16,104,.16);transition:transform .15s}
+  .pct-quick button:active{transform:scale(.97)}
+  .pct-quick .q1{background:#fff;color:#3d1a96;border:2px solid #ddd4f0}
+  .pct-quick .q2{background:linear-gradient(135deg,#f6c453,#d99a16);color:#2a1068}
+  .pct-quick .q3{background:linear-gradient(135deg,#1b8a4b,#14713a);color:#fff}
+  .pct-quick small{display:block;font-size:12px;font-weight:800;opacity:.85;margin-top:3px}
+  .pct-tip{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(180deg,#fffaf0,#fff);border:1.5px solid #f0d48a;border-radius:18px;padding:12px 14px;margin-top:12px;font-size:15px;font-weight:700;line-height:1.45;color:#5b4300}
+  #upload-btn{min-height:118px;font-size:27px!important}
+  #upload-btn #upload-hint{font-size:15px!important;font-weight:700}
+  .chip{min-height:52px;font-size:17px}
+  .card{border-radius:26px}
+  .card .thumb{width:150px;height:150px;border-radius:20px;box-shadow:0 10px 24px rgba(42,16,104,.16)}
+  .field input{font-size:17px;min-height:50px}
+  h2.pct-section-title{font-size:23px}
+  #next-bar{backdrop-filter:blur(10px)}
+  @media(max-width:480px){.pct-quick button{font-size:15px;padding:14px 4px;min-height:72px}.card .thumb{width:112px;height:112px}#upload-btn{font-size:24px!important}}
 </style>
 </head>
 <body class="mode-orderbook">
@@ -394,6 +416,11 @@
     <button id="cat-advertisement" type="button" class="cat-btn" aria-label="Category: Advertisement Photo">📣 Advertisement<span>Offer, logo, address card</span></button>
   </div>
   <div id="steps-tracker" role="list" aria-label="Kaam ke step"></div>
+  </div>
+  <div class="pct-quick ob-only" role="group" aria-label="Jaldi wale button">
+    <button type="button" class="q1" id="quick-company">1. 🏢 Company<small>naam chuno</small></button>
+    <button type="button" class="q2" id="quick-upload">2. 📷 Photo Daalo<small>PDF / photo</small></button>
+    <button type="button" class="q3" id="quick-save">3. ⬇ File Save<small>Orderbook file</small></button>
   </div>
   <div id="last-file" class="ob-only" hidden></div>
   <div id="status-bar">
@@ -454,8 +481,9 @@
   <h2 id="upload-head" class="pct-section-title">2. PDF / Photo daalo</h2>
   <input type="file" id="file-input" accept="image/*,application/pdf" multiple aria-label="Photo ya PDF chuno" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
   <button id="upload-btn" type="button" class="btn orange big" style="border:4px dashed rgba(255,255,255,.7)">📷 PDF / Photo Daalo
-    <span id="upload-hint" style="display:block;font-size:16px;margin-top:4px">File choose karte hi upload apne-aap shuru hoga. iPhone par PDF ke liye "Choose Files" se PDF chuno, photo ke liye Photo Library. PC par photo kheench kar yahan chhod bhi sakte ho, ya Ctrl+V paste karo.</span>
+    <span id="upload-hint" style="display:block;font-size:16px;margin-top:4px">Tap karo → PDF ya photo chuno → upload apne-aap shuru. PC par kheench kar chhodo ya Ctrl+V paste karo.</span>
   </button>
+  <div class="pct-tip"><span aria-hidden="true">💡</span><span><b>Photo saaf aane ki trick:</b> safed kagaz par product seedha rakho, poora product photo me aaye, upar se light pade. Tool khaali jagah apne-aap kaat kar product bada aur sharp karega.</span></div>
   <div id="picked-card" role="status" aria-live="polite" hidden>
     <p class="picked-name"></p>
     <p class="picked-company" style="font-size:18px;font-weight:800;margin:6px 0 0"></p>
@@ -473,7 +501,7 @@
       <li><b>Shift+Enter</b> — peeche wale field par jao. Shade ki list me Enter se nayi line, <b>Ctrl+Enter</b> se agla field.</li>
       <li><b>Ctrl+O</b> — photo/PDF chunne wala panna kholo. <b>Ctrl+S</b> — Orderbook file banao / save karo.</li>
       <li><b>Ctrl+V</b> — copy ki hui photo seedha yahan paste karo. Photo/PDF ko mouse se kheench kar page par kahin bhi chhod do.</li>
-      <li><b>Alt+1, 2, 3, 4</b> — theme badlo. <b>Alt+⬆ / Alt+⬇</b> — jis product me ho use upar/neeche karo. <b>Alt+R</b> — photo ghumao.</li>
+      <li><b>Alt+1 se 6</b> — theme badlo. <b>Alt+⬆ / Alt+⬇</b> — jis product me ho use upar/neeche karo. <b>Alt+R</b> — photo ghumao.</li>
       <li><b>Mouse wheel</b> — page upar-neeche. Photo par <b>click</b> — bada photo khulega, ⬅ ➡ se agla-pichla, Esc se band.</li>
       <li><b>Photo edit:</b> card me “Photo Edit Karo” kholo — ghumana/seedha karna, chamak-rang, crop, photo par likhna. Slider par click karke ⬅ ➡ teer se bhi badha sakte ho.</li>
       <li>Product ka kram badalna ho to card ke <b>⠿ Kheench Kar Kram Badlo</b> ko pakad kar dusre card par chhod do.</li>
@@ -534,6 +562,8 @@
       <div><label class="bold small" for="ad-address">Address / shahar</label>
       <input id="ad-address" type="text" aria-label="Address" value="NANDURBAR"></div>
     </div>
+    <label class="bold" for="ad-benefits" style="display:block;margin-top:14px">Fayde likho — tick ✓ ke saath advertisement par aayenge (har line me ek, zyada se zyada 4)</label>
+    <textarea id="ad-benefits" aria-label="Advertisement ke fayde" placeholder="Gehri nami deta hai&#10;Twacha naram aur saaf&#10;Roz use ke liye" style="margin-top:6px"></textarea>
     <p class="bold" style="margin:16px 0 8px">Advertisement ka design chuno</p>
     <div id="ad-styles"></div>
     <div class="grid2">
@@ -692,7 +722,7 @@
       <li>✓ <b>Asal logo aur address card:</b> Shri Krishna NX ka asal logo (safed background wala) apne-aap lagta hai. Address card tumhare bheje hue card jaisa hai — dono number, poora address aur Instagram naam setting me badal sakte ho; sahi WhatsApp number <b>94041 88666</b> rakha hai.</li>
       <li>✓ <b>Number badalna:</b> kuch photo tumhare hain, kuch bhai ke — “🙋 Mera Number” aur “👬 Bhai Ka Number” ke button se ek tap me photo par lagne wala number badal jayega. Haath se likh kar bhi badal sakte ho.</li>
       <li>✓ <b>Photo par rate chhupana:</b> photo par chhapa rate/MRP padh kar Orderbook ke liye rakh liya jata hai aur photo par wahi jagah dhak jati hai — rate sirf Orderbook me jata hai, photo par kabhi nahi dikhta. Company ka discount % ek baar set kar do, phir har nayi photo ka rate apne-aap bankar Orderbook file me chala jayega.</li>
-      <li>✓ <b>PC par pura kaam:</b> photo/PDF kheench kar chhodo (drag-drop) ya Ctrl+V se paste karo, phir Enter-Enter dabate jao — naam, MRP, rate field-field apne-aap aage badhega, mouse ki zaroorat kam se kam. Ctrl+O se file chuno, Ctrl+S se Orderbook file banao, Alt+1-4 se theme badlo. Badi screen par product do column me dikhenge.</li>
+      <li>✓ <b>PC par pura kaam:</b> photo/PDF kheench kar chhodo (drag-drop) ya Ctrl+V se paste karo, phir Enter-Enter dabate jao — naam, MRP, rate field-field apne-aap aage badhega, mouse ki zaroorat kam se kam. Ctrl+O se file chuno, Ctrl+S se Orderbook file banao, Alt+1-6 se theme badlo. Badi screen par product do column me dikhenge.</li>
       <li>✓ <b>Photo edit:</b> har card me “Photo Edit Karo” hai — photo ghumana/seedha karna, chamak-rang badhana, crop karke product bada karna, aur photo par apna text likhna (size, rang, jagah ke saath). Edit wali photo hi Orderbook/WhatsApp/download me jayegi.</li>
       <li>✓ <b>Naam padhna:</b> internet se naam padhne ki koshish hoti hai, par galat bhi padh sakta hai — isliye naam hamesha check karo.</li>
       <li>✕ <b>Drive folder apne-aap nahi padhta:</b> bina Google login ke koi file tumhara Drive nahi khol sakti. Drive se download karke yahan daalo, ya share link paste karo.</li>
@@ -993,7 +1023,60 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     ctx.putImageData(img, 0, 0);
     return c;
   }
-  var ENHANCE = "contrast(1.07) saturate(1.1) brightness(1.03)";
+  var ENHANCE = "contrast(1.13) saturate(1.17) brightness(1.045)";
+  // Khaali safed kinare apne-aap kaato — product bada dikhega, kata nahi
+  function trimWhiteBorders(src) {
+    try {
+      var probe = document.createElement("canvas");
+      var pw = Math.min(360, src.width), ph = Math.max(1, Math.round(src.height * pw / src.width));
+      probe.width = pw; probe.height = ph;
+      var px = probe.getContext("2d", { willReadFrequently: true });
+      px.drawImage(src, 0, 0, pw, ph);
+      if (!cornerIsWhite(px, pw, ph)) return src;
+      var d = px.getImageData(0, 0, pw, ph).data;
+      var minX = pw, minY = ph, maxX = -1, maxY = -1;
+      for (var y = 0; y < ph; y++) for (var x = 0; x < pw; x++) {
+        var i = (y * pw + x) * 4, mn = Math.min(d[i], d[i+1], d[i+2]), mx = Math.max(d[i], d[i+1], d[i+2]);
+        if (d[i+3] > 20 && (mn < 238 || mx - mn > 20)) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+      if (maxX < 0) return src;
+      var sx = src.width / pw, sy = src.height / ph, pad = Math.round(Math.min(src.width, src.height) * 0.025);
+      var bx = Math.max(0, Math.floor(minX * sx) - pad), by = Math.max(0, Math.floor(minY * sy) - pad);
+      var bw = Math.min(src.width - bx, Math.ceil((maxX - minX + 1) * sx) + pad * 2);
+      var bh = Math.min(src.height - by, Math.ceil((maxY - minY + 1) * sy) + pad * 2);
+      if (bw >= src.width * 0.97 && bh >= src.height * 0.97) return src;
+      if (bw < 40 || bh < 40) return src;
+      var out = document.createElement("canvas"); out.width = bw; out.height = bh;
+      out.getContext("2d").drawImage(src, bx, by, bw, bh, 0, 0, bw, bh);
+      return out;
+    } catch (e) { return src; }
+  }
+  // Halki sharpness — label ke akshar saaf, photo nakli nahi lagegi
+  function sharpenCanvas(src) {
+    try {
+      var maxDim = 1100, scale = Math.min(1, maxDim / Math.max(src.width, src.height));
+      var w = Math.max(2, Math.round(src.width * scale)), h = Math.max(2, Math.round(src.height * scale));
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      var ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, 0, 0, w, h);
+      if (w < 8 || h < 8) return c;
+      var img = ctx.getImageData(0, 0, w, h), d = img.data, copy = new Uint8ClampedArray(d);
+      var k = 0.28;
+      for (var y = 1; y < h - 1; y++) for (var x = 1; x < w - 1; x++) {
+        var i = (y * w + x) * 4;
+        for (var ch = 0; ch < 3; ch++) {
+          var v = copy[i+ch] * (1 + 4*k) - k * (copy[i-4+ch] + copy[i+4+ch] + copy[i-w*4+ch] + copy[i+w*4+ch]);
+          d[i+ch] = v;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return c;
+    } catch (e) { return src; }
+  }
   function drawContain(ctx, src, box, filter) {
     var scale = Math.min(box.w / src.width, box.h / src.height);
     var w = src.width * scale, h = src.height * scale;
@@ -1201,14 +1284,13 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     ctx.fill();
     ctx.restore();
   }
-  function drawPureRoots(ctx, src, product, keyed, S, areaH) {
+  function drawPureRoots(ctx, src, product, keyed, S, areaH, variant) {
     var rand = seededRand(1234567 + src.width * 31 + src.height * 17);
     var horizon = Math.round(areaH * 0.76);
     // peeche naram natural background: photo ka hi halka blur + hariyali rang
     var bg = ctx.createLinearGradient(0, 0, 0, areaH);
-    bg.addColorStop(0, "#e3ead6");
-    bg.addColorStop(0.55, "#f2ead8");
-    bg.addColorStop(1, "#e9ddc9");
+    if (variant === "natural") { bg.addColorStop(0, "#dcecc9"); bg.addColorStop(0.55, "#f6ecd2"); bg.addColorStop(1, "#e7d7b8"); }
+    else { bg.addColorStop(0, "#e3ead6"); bg.addColorStop(0.55, "#f2ead8"); bg.addColorStop(1, "#e9ddc9"); }
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, S, areaH);
     ctx.save();
@@ -1319,8 +1401,10 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       ctx.stroke();
     }
     // aage ingredient props: haldi katori, patte, pankhudiyan
-    drawBowl(ctx, Math.min(S - 78, px + pw + 52), baseY + 26, 104, "#d98a1f");
-    drawBowl(ctx, Math.max(78, px - 52), baseY + 34, 84, "#7d9b57");
+    var bowlScale = variant === "natural" ? 1.35 : 1;
+    drawBowl(ctx, Math.min(S - 78, px + pw + 52), baseY + 26, 104 * bowlScale, "#d98a1f");
+    drawBowl(ctx, Math.max(78, px - 52), baseY + 34, 84 * bowlScale, "#7d9b57");
+    if (variant === "natural") { drawLeaf(ctx, 30, areaH - 90, 130, -0.7, "#4d7c4f"); drawLeaf(ctx, S - 30, areaH - 86, 130, Math.PI + 0.7, "#5d8f5a"); }
     drawLeaf(ctx, 44, areaH - 30, 96, -0.35, "#5d8f5a");
     drawLeaf(ctx, S - 44, areaH - 26, 96, Math.PI + 0.35, "#4d7c4f");
     for (var f = 0; f < 8; f++) {
@@ -1486,7 +1570,7 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     return out;
   }
 
-  function renderThemeCanvas(src, theme, ov, logoImg, edit, size) {
+  function renderThemeCanvas(src, theme, ov, logoImg, edit, size, info) {
     src = hideRateOnPhoto(applyEdit(src, edit), edit);
     var S = size || 720;
     var stripH = overlayStripHeight(ov);
@@ -1494,35 +1578,65 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     var out = document.createElement("canvas");
     out.width = S; out.height = S;
     var ctx = out.getContext("2d");
-    var keyed = theme === "asli" ? null : whiteKey(src);
-    var product = keyed || src;
-    if (theme === "pureroots") {
-      drawPureRoots(ctx, src, product, !!keyed, S, areaH);
+    var trimmed = trimWhiteBorders(src);
+    var keyed = theme === "asli" ? null : whiteKey(trimmed);
+    var product = sharpenCanvas(keyed || trimmed);
+    if (theme === "pureroots" || theme === "natural") {
+      drawPureRoots(ctx, src, product, !!keyed, S, areaH, theme);
+    } else if (theme === "catalog") {
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, S, S);
+      var nm = normName((info && info.name) || ""), mrp = String((info && info.mrp) || "").trim();
+      var sz = normName((info && info.size) || ""), comp = normName((info && info.company) || "");
+      var headH = nm ? Math.round(S * 0.20) : 12;
+      if (comp) { ctx.fillStyle = "#3d1a96"; ctx.font = "800 " + Math.round(S*0.032) + "px system-ui,sans-serif"; ctx.fillText(comp, 28, 16); }
+      if (nm) {
+        var wrap = wrapAdLines(ctx, nm, "900", Math.round(S*0.058), S - 56, 2);
+        ctx.fillStyle = "#111111"; ctx.textBaseline = "top";
+        ctx.font = "900 " + wrap.size + "px system-ui,sans-serif";
+        wrap.lines.forEach(function(l,i){ ctx.fillText(l, 28, (comp?52:24) + i*(wrap.size+6)); });
+      }
+      if (mrp) {
+        var mt = "MRP \u20B9" + mrp + (sz ? "  ·  " + sz : "");
+        var ms = fitFont(ctx, mt, "800", Math.round(S*0.042), S - 120);
+        var mw = ctx.measureText(mt).width + 36, mh = ms + 22;
+        ctx.fillStyle = "#111111"; roundRectPath(ctx, 28, headH - mh + 8, mw, mh, 12); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.textBaseline = "middle";
+        ctx.font = "800 " + ms + "px system-ui,sans-serif";
+        ctx.fillText(mt, 46, headH - mh/2 + 9); ctx.textBaseline = "top";
+      }
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.16)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+      drawContain(ctx, product, { x: 24, y: headH + 14, w: S - 48, h: areaH - headH - 30 }, ENHANCE);
+      ctx.restore();
+
     } else if (theme === "blur") {
-      drawCover(ctx, src, S, S, "blur(30px) brightness(1.07) saturate(1.15)");
+      drawCover(ctx, trimmed, S, S, "blur(34px) brightness(1.09) saturate(1.2)");
       ctx.fillStyle = "rgba(255,255,255,0.16)";
       ctx.fillRect(0, 0, S, S);
       ctx.save();
       ctx.shadowColor = "rgba(30,10,60,0.35)";
       ctx.shadowBlur = keyed ? 26 : 34;
       ctx.shadowOffsetY = 12;
-      drawContain(ctx, product, { x: 34, y: 30, w: S - 68, h: areaH - 60 }, ENHANCE);
+      drawContain(ctx, product, { x: 20, y: 18, w: S - 40, h: areaH - 36 }, ENHANCE);
       ctx.restore();
     } else if (theme === "white") {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, S, S);
-      drawContain(ctx, product, { x: 26, y: 24, w: S - 52, h: areaH - 48 }, ENHANCE);
+      var wg = ctx.createLinearGradient(0, 0, 0, S);
+      wg.addColorStop(0, "#ffffff"); wg.addColorStop(0.78, "#fbf9ff"); wg.addColorStop(1, "#f1ebfb");
+      ctx.fillStyle = wg; ctx.fillRect(0, 0, S, S);
+      ctx.save();
+      ctx.shadowColor = "rgba(42,16,104,0.20)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 14;
+      drawContain(ctx, product, { x: 16, y: 14, w: S - 32, h: areaH - 28 }, ENHANCE);
+      ctx.restore();
     } else {
       // asli / PDF wali theme: background jaisa hai waisa, sirf saaf aur bada
       drawCover(ctx, src, S, S, "blur(18px) brightness(1.04)");
-      drawContain(ctx, src, { x: 0, y: 0, w: S, h: areaH }, ENHANCE);
+      drawContain(ctx, product, { x: 8, y: 8, w: S - 16, h: areaH - 16 }, ENHANCE);
     }
     drawOverlay(ctx, S, ov, logoImg);
     drawPhotoText(ctx, S, areaH, edit);
     return out;
   }
-  function renderTheme(src, theme, ov, logoImg, edit) {
-    return renderThemeCanvas(src, theme, ov, logoImg, edit, 720).toDataURL("image/jpeg", 0.85);
+  function renderTheme(src, theme, ov, logoImg, edit, info) {
+    return renderThemeCanvas(src, theme, ov, logoImg, edit, 720, info).toDataURL("image/jpeg", 0.92);
   }
 
   // ---------- advertisement photo (poster) ----------
@@ -1691,10 +1805,12 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       ? nameWrap.lines.length * (nameWrap.size + 10) + 18
       : 10;
     var mrpH = showMrp ? 68 : 0;
+    var benefits = (opts.benefits || []).filter(function(b){return String(b).trim();}).slice(0,4);
+    var benH = benefits.length ? Math.ceil(benefits.length/2) * 52 + 14 : 0;
     // ----- beech me product photo wala dabba -----
     var cardX = margin, cardW = W - margin * 2;
     var cardY = y;
-    var cardH = footerY - nameH - mrpH - 22 - cardY;
+    var cardH = footerY - nameH - mrpH - benH - 22 - cardY;
     var productCanvas = renderThemeCanvas(src, opts.theme || "blur", null, null, opts.edit, 900);
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.38)";
@@ -1753,6 +1869,21 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       ctx.fillText(mrpText, W / 2, ny + 32);
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
+    }
+    if (benefits.length) {
+      ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      benefits.forEach(function(b, idx){
+        var col = idx % 2, row = Math.floor(idx/2);
+        var bx = margin + col * ((W - margin*2)/2), by = ny + (showMrp ? 72 : 0) + row*52 + 26;
+        ctx.fillStyle = "#15803d"; ctx.beginPath(); ctx.arc(bx+20, by, 17, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 24px system-ui,sans-serif"; ctx.textAlign="center";
+        ctx.fillText("✓", bx+20, by+1); ctx.textAlign="left";
+        ctx.fillStyle = st.name;
+        var bs = fitFont(ctx, String(b), "700", 32, (W-margin*2)/2 - 58);
+        ctx.font = "700 " + bs + "px 'Noto Sans Devanagari', system-ui, sans-serif";
+        ctx.fillText(String(b), bx+48, by+1);
+      });
+      ny += benH; ctx.textBaseline = "top";
     }
     // ----- neeche: address card ya WhatsApp number + address -----
     if (opts.addressCard) {
@@ -3064,10 +3195,12 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     return typeof v === "boolean" ? v : fallback;
   }
   var THEMES = [
-    { id: "blur", label: "1. Blur wala", hint: "Peeche soft blur, product bada aur saaf" },
+    { id: "blur", label: "1. Blur wala", hint: "Sabse best — product bada, sharp, peeche soft blur" },
     { id: "pureroots", label: "2. Pure Roots style", hint: "Product bada beech me, patthar/marble par, peeche naram natural blur, aas-paas patte aur ingredient props, label saaf" },
-    { id: "white", label: "3. Safed background", hint: "Saaf safed peeche, product bada" },
+    { id: "white", label: "3. Safed background", hint: "Catalogue jaisa — safed peeche, product bada aur sharp" },
     { id: "asli", label: "4. PDF wali theme", hint: "Catalogue jaisi hai waisi, sirf saaf aur badi" },
+    { id: "catalog", label: "5. Catalogue safed — naam + MRP", hint: "Jovees/SUGAR POP jaisa: safed peeche, upar bada naam, kaale dabbe me MRP, product bada" },
+    { id: "natural", label: "6. Natural Ingredient — marble", hint: "Pure Roots sample jaisa: marble par product, patte aur ingredient katori, naram natural peeche" },
   ];
   var savedCompanies = cleanNameList(PCT.storeGet("companies", []));
   var removedCompanies = cleanNameList(PCT.storeGet("removedCompanies", []));
@@ -3199,7 +3332,7 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     return JSON.stringify(editOf(p)) !== JSON.stringify(DEFAULT_EDIT);
   }
   function paintPhoto(p, img) {
-    if (crops[p.id]) p.photo = PCT.renderTheme(crops[p.id], theme, overlay, logoImg, editOf(p));
+    if (crops[p.id]) p.photo = PCT.renderTheme(crops[p.id], theme, overlay, logoImg, editOf(p), { name: p.name, mrp: p.mrp, size: p.size, company: p.company });
     if (img) img.src = p.photo;
   }
   function loadLogo() {
@@ -3210,7 +3343,7 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
   }
   function rerenderAll() {
     products.forEach(function (p) {
-      if (crops[p.id]) p.photo = PCT.renderTheme(crops[p.id], theme, overlay, logoImg, editOf(p));
+      if (crops[p.id]) p.photo = PCT.renderTheme(crops[p.id], theme, overlay, logoImg, editOf(p), { name: p.name, mrp: p.mrp, size: p.size, company: p.company });
     });
     renderProducts();
   }
@@ -3644,7 +3777,8 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
             pendingDeleteCompany = null;
             PCT.storeSet("company", c);
             renderCompanies();
-            say(true, "✓ Company: " + c);
+            say(true, "✓ Company: " + c + " — ab PDF / Photo daalo");
+            setTimeout(function () { var ub = $("upload-btn"); if (ub) ub.scrollIntoView({ behavior: "smooth", block: "center" }); }, 450);
           },
         }),
         el("button", {
@@ -4295,6 +4429,7 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
       offer: ad.offer, whatsapp: ad.whatsapp, address: ad.address,
       productName: p.name, mrp: p.mrp, showMrp: ad.mrpOn,
       style: ad.style, size: ad.size,
+      benefits: ad.benefits.split("\n").map(function (b) { return b.trim(); }).filter(Boolean),
       addressCard: ad.cardOn ? ad.card : null,
     });
   }
@@ -4567,6 +4702,7 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
           if (detected !== "BAAKI") { p.category = detected; renderProducts(); }
         }
         warnIfDup(p);
+        if (theme === "catalog") paintPhoto(p, img);
       });
       right.appendChild(nameField);
       if (dups[p.id]) {
@@ -4607,6 +4743,8 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
         if (p.off) { p.rate = PCT.rateFromMrp(p.mrp, p.off); if (rateInput) rateInput.value = p.rate; }
         refreshDupMarks();
       }, { inputmode: "decimal", placeholder: "printed wala", id: "mrp-" + p.id }));
+      var mrpInputEl = grid.querySelector("input");
+      if (mrpInputEl) mrpInputEl.addEventListener("blur", function () { if (theme === "catalog") paintPhoto(p, img); });
       var offField = field("% kam", p.off, function (v, input) {
         p.off = numClean(v); input.value = p.off;
         if (p.off) { p.rate = PCT.rateFromMrp(p.mrp, p.off); if (rateInput) rateInput.value = p.rate; }
@@ -5574,6 +5712,9 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     }
     paintStoryHeadings();
     $("story-benefits").value = ad.benefits;
+    var adBen = $("ad-benefits");
+    if (adBen) { adBen.value = ad.benefits || "";
+      adBen.addEventListener("input", function (e) { var sb = $("story-benefits"); if (sb) sb.value = e.target.value; changeAd({ benefits: e.target.value }); }); }
     $("story-benefits").addEventListener("input", function (e) {
       changeAd({ benefits: e.target.value });
     });
@@ -5887,6 +6028,19 @@ globalThis.PCT_WAIT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
   else init();
 })();
 
+</script>
+<script>
+(function(){
+  function go(id){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"center"});}
+  var qc=document.getElementById("quick-company"),qu=document.getElementById("quick-upload"),qs=document.getElementById("quick-save");
+  if(qc)qc.addEventListener("click",function(){go("companies");});
+  if(qu)qu.addEventListener("click",function(){var u=document.getElementById("upload-btn");if(u)u.click();});
+  if(qs)qs.addEventListener("click",function(){
+    var sec=document.getElementById("products-section"),mf=document.getElementById("make-file");
+    if(sec&&!sec.hidden&&mf){mf.scrollIntoView({behavior:"smooth",block:"center"});mf.focus();}
+    else{go("upload-btn");}
+  });
+})();
 </script>
 </body>
 </html>
